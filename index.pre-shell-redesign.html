@@ -1,0 +1,2520 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>C.H.I.E.F.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600&family=Inter:wght@200;300;400&display=swap');
+:root{
+  --bg-black:#030609; --bg-deep:#060b10; --bg-graphite:#0a1117;
+  --bg-panel:rgba(8,16,23,.82); --bg-panel-deep:rgba(4,10,15,.94);
+  --white:#f1f5f7; --white-bright:#fff; --white-cool:#dce7ed;
+  --t2:#91a1aa; --t3:#66747c; --t4:#56636a;
+  --line-white:rgba(210,231,241,.55); --line-soft:rgba(181,209,223,.20);
+  --gold:#dcae4f; --gold-bright:#f1c76b; --gold-hot:#ffd67a;
+  --gold-muted:#9d7736; --gold-dark:#5f451f;
+  --success:#43d978; --warning:#e5aa3c; --danger:#ef5555;
+  --glass-hi:rgba(225,241,249,.14);
+  --e:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:clamp(10px,.735vw,17px)}
+body{height:100vh;overflow:hidden;color:var(--white);
+  font-family:"Rajdhani","Inter",system-ui,sans-serif;font-weight:400;
+  -webkit-font-smoothing:antialiased;
+  background:radial-gradient(ellipse at 50% 42%,#101a22 0%,#070c11 36%,#020406 76%)}
+::-webkit-scrollbar{width:0;height:0}
+
+/* Layer B — architectural curvature, almost subconscious */
+.envA{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+/* the vault: concentric arcs receding into the ceiling, lit from within */
+.envA i{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;
+  border:1px solid rgba(181,214,230,.10);border-bottom-color:transparent;
+  box-shadow:inset 0 2rem 5rem rgba(181,214,230,.028)}
+.envA i:nth-child(1){width:240%;aspect-ratio:2.15;top:-64%;border-color:rgba(181,214,230,.055)}
+.envA i:nth-child(2){width:196%;aspect-ratio:2.2;top:-50%;border-color:rgba(181,214,230,.075)}
+.envA i:nth-child(3){width:154%;aspect-ratio:2.3;top:-36%;border-color:rgba(181,214,230,.095)}
+.envA i:nth-child(4){width:116%;aspect-ratio:2.5;top:-23%;border-color:rgba(220,174,79,.16);
+  box-shadow:inset 0 1.5rem 4rem rgba(220,174,79,.035),0 0 2rem rgba(220,174,79,.05)}
+.envA i:nth-child(5){width:82%;aspect-ratio:2.9;top:-12%;border-color:rgba(220,174,79,.24);
+  box-shadow:0 0 2.5rem rgba(220,174,79,.09),inset 0 1rem 3rem rgba(220,174,79,.05)}
+.envA i:nth-child(6){width:54%;aspect-ratio:3.6;top:-4%;border-color:rgba(241,199,107,.34);
+  box-shadow:0 0 2rem rgba(220,174,79,.14)}
+/* ribs running down the sides of the vault */
+.rib{position:absolute;top:0;width:1px;height:64%;
+  background:linear-gradient(180deg,rgba(181,214,230,.22),rgba(181,214,230,.02) 70%,transparent);
+  transform-origin:top center}
+.rib.l1{left:16%;transform:rotate(9deg)}   .rib.l2{left:26%;transform:rotate(6deg)}
+.rib.l3{left:36%;transform:rotate(3deg)}
+.rib.r1{right:16%;transform:rotate(-9deg)} .rib.r2{right:26%;transform:rotate(-6deg)}
+.rib.r3{right:36%;transform:rotate(-3deg)}
+/* the two lamps flanking the core, as in the reference */
+.lamp{position:absolute;top:16%;width:2px;height:2px;border-radius:50%;
+  background:#fff;box-shadow:0 0 6px #fff,0 0 22px rgba(216,236,247,.8),0 0 60px rgba(180,215,235,.35);
+  animation:lampPulse 5s ease-in-out infinite}
+.lamp.l{left:38%} .lamp.r{right:38%;animation-delay:2.5s}
+.lamp:after{content:"";position:absolute;left:-9rem;top:0;width:18rem;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(216,236,247,.30),transparent)}
+@keyframes lampPulse{0%,100%{opacity:.55}50%{opacity:1}}
+/* structural gold light traces - scarce */
+.gtrace{position:absolute;height:1px;filter:blur(.3px);
+  background:linear-gradient(90deg,transparent,rgba(222,173,70,.55),transparent)}
+.gtrace.a{top:13.5%;left:4%;width:40%;background:linear-gradient(90deg,transparent,rgba(222,173,70,.75),transparent)}
+.gtrace.b{top:13.5%;right:4%;width:40%;background:linear-gradient(90deg,transparent,rgba(222,173,70,.75),transparent)}
+.gtrace.c{top:8.5%;left:14%;width:72%;background:linear-gradient(90deg,transparent,rgba(222,173,70,.4),transparent)}
+.gtrace.d{top:20%;left:2%;width:26%;background:linear-gradient(90deg,transparent,rgba(222,173,70,.3),transparent)}
+.gtrace.e{top:20%;right:2%;width:26%;background:linear-gradient(90deg,transparent,rgba(222,173,70,.3),transparent)}
+
+/* Layer C — city */
+#city{position:fixed;left:0;right:0;bottom:0;height:34%;z-index:1;opacity:.9;pointer-events:none}
+#dust{position:fixed;inset:0;z-index:0;pointer-events:none}
+.vig{position:fixed;inset:0;z-index:20;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.22) 76%,rgba(0,0,0,.65) 100%)}
+
+.wrap{position:relative;z-index:3;height:100vh;display:flex;flex-direction:column;pointer-events:none}
+.top,.stats,.rail,.stage{pointer-events:auto}
+
+/* ---------- header ---------- */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:flex-start;
+  padding:1.5rem 2.1rem .5rem;gap:1rem;flex:none}
+.brand{display:flex;gap:.85rem;align-items:flex-start}
+.mark{width:3.2rem;height:3.2rem;flex:none}
+.brand .nm{font-size:1.75rem;font-weight:400;letter-spacing:.13em;line-height:.95;color:#fff}
+.brand .sb{font-size:.5rem;letter-spacing:.19em;color:var(--t2);margin-top:.18rem;font-weight:500}
+.brand .cred{border-left:1px solid var(--line-soft);margin-left:.6rem;padding-left:.85rem;
+  font-size:.52rem;letter-spacing:.2em;color:var(--t3);line-height:1.75;font-weight:500}
+.title{text-align:center;padding-top:.1rem}
+.title .eyebrow{font-size:.55rem;letter-spacing:.55em;color:var(--t2);font-weight:400}
+.title h1{font-size:2.3rem;font-weight:300;letter-spacing:.18em;color:#f4f7f8;
+  margin:.2rem 0 .28rem;font-family:"Inter","Rajdhani",sans-serif}
+.title .tag{font-size:.55rem;letter-spacing:.38em;color:#adb8bd;font-weight:400}
+.meta{display:flex;justify-content:flex-end;gap:1.15rem;align-items:flex-start;text-align:right}
+.meta .when{font-size:.56rem;color:var(--t2);letter-spacing:.06em;font-weight:400}
+.meta .clock{font-size:1.55rem;font-weight:400;color:#fff;line-height:1.15;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.meta .wx{border-left:1px solid var(--line-soft);padding-left:1.15rem;display:flex;gap:.55rem;align-items:flex-start}
+.meta .wx svg{width:1.5rem;height:1.5rem;stroke:var(--gold);fill:none;stroke-width:1.4;margin-top:.2rem}
+.meta .wx .t{font-size:1.6rem;font-weight:400;color:#fff;line-height:1}
+.meta .wx .c{font-size:.55rem;color:var(--t2);text-align:left;line-height:1.45;margin-top:.15rem}
+
+/* ---------- module field: all panels, full width, concave ---------- */
+.stage{flex:1;min-height:0;position:relative;perspective:1800px;perspective-origin:50% 45%}
+/* edge fade as an overlay, so it cannot swallow clicks */
+.edgefade{position:fixed;inset:0;z-index:19;pointer-events:none;
+  background:linear-gradient(90deg,#030609 0%,rgba(3,6,9,0) 5%,rgba(3,6,9,0) 95%,#030609 100%)}
+.arc{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.card{pointer-events:auto}
+
+.card{position:absolute;top:48%;left:50%;width:12.1rem;height:39rem;
+  margin-top:-19.5rem;margin-left:-6.05rem;
+  transform-style:preserve-3d;cursor:pointer;
+  background:linear-gradient(180deg,rgba(15,27,36,.88) 0%,rgba(5,12,18,.93) 100%);
+  border:1px solid rgba(194,224,237,.52);border-radius:8px;
+  padding:.72rem .68rem .6rem;overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),
+             inset 0 1px 15px rgba(197,230,243,.045),
+             0 0 6px rgba(187,219,233,.12),
+             0 16px 35px rgba(0,0,0,.45);
+  transition:transform .8s var(--e),opacity .5s ease,
+             border-color .45s ease,box-shadow .5s ease}
+.card:before{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.09),transparent 18%,
+             transparent 72%,rgba(180,215,230,.035))}
+.card.sel{border-color:rgba(241,199,107,.85);
+  box-shadow:inset 0 0 0 1px rgba(255,214,122,.12),
+             inset 0 1px 20px rgba(255,214,122,.07),
+             0 0 3px rgba(245,199,100,.55),
+             0 0 14px rgba(221,168,59,.26),
+             0 0 40px rgba(221,168,59,.10),
+             0 24px 52px rgba(0,0,0,.6)}
+.card.sel .ch .t{color:#fff}
+.card.sel .ch svg{stroke:var(--gold-bright)}
+.card:hover{border-color:rgba(215,238,249,.8)}
+.card.sel:after{content:"";position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-bright),transparent)}
+
+/* card internals */
+.ch{display:flex;gap:.42rem;align-items:center;flex:none}
+/* Right-hand panels are overlapped on their left edge, so their headings sit
+   on the right instead. Each title then stands clear either way. */
+.card.rt .ch{flex-direction:row-reverse}
+.card.rt .cs{text-align:right}
+.ch svg{width:1.05rem;height:1.05rem;flex:none;stroke:#dfe9ee;fill:none;stroke-width:1.5}
+.ch .t{font-size:.95rem;font-weight:600;letter-spacing:.03em;color:#eef4f6}
+.cs{font-size:.5rem;font-weight:500;letter-spacing:.16em;color:#89979f;
+  margin:.22rem 0 .5rem;text-transform:uppercase}
+.cbody{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;
+  justify-content:flex-start}
+.rule{height:1px;background:rgba(164,193,207,.15);margin:.45rem 0}
+
+.big{font-size:1.62rem;font-weight:500;letter-spacing:-.02em;color:#fff;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.big.sm{font-size:1.12rem}
+.big.gold{color:var(--gold-bright)}
+.lbl{font-size:.5rem;font-weight:500;letter-spacing:.16em;color:#89979f;
+  text-transform:uppercase;margin-top:.12rem}
+.delta{font-size:.6rem;font-weight:500;margin-top:.16rem}
+.delta.up{color:var(--success)} .delta.dn{color:var(--danger)} .delta.wa{color:var(--warning)}
+.ln{display:flex;justify-content:space-between;gap:.4rem;font-size:.63rem;font-weight:400;
+  padding:.26rem 0;border-bottom:1px solid rgba(164,193,207,.15);color:#c3ced3}
+.ln span{color:#a7b4bb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln b{font-weight:500;color:#e5edf1;flex:none;font-variant-numeric:tabular-nums}
+.ln b.a{color:var(--warning)} .ln b.r{color:var(--danger)} .ln b.g{color:var(--success)}
+.ln b.gd{color:var(--gold-bright)}
+.ln.sub{padding-top:0;border:0}
+.ln.sub span{font-size:.54rem;color:var(--t3)}
+.sect{font-size:.49rem;font-weight:500;letter-spacing:.16em;color:#89979f;text-transform:uppercase;
+  margin:.42rem 0 .26rem;padding-top:.36rem;border-top:1px solid rgba(164,193,207,.15)}
+.dot{width:.42rem;height:.42rem;border-radius:50%;display:inline-block;margin-right:.34rem;
+  vertical-align:middle}
+.dot.g{background:var(--success);box-shadow:0 0 7px rgba(67,217,120,.45)}
+.dot.a{background:var(--warning);box-shadow:0 0 7px rgba(229,170,60,.42)}
+.dot.r{background:var(--danger);box-shadow:0 0 7px rgba(239,85,85,.42)}
+.dot.n{background:#4a5760}
+.kpis{margin-top:auto;display:flex;gap:.5rem;padding-top:.42rem;
+  border-top:1px solid rgba(164,193,207,.15)}
+.kpi{flex:1;min-width:0}
+.kpi .v{font-size:.86rem;font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
+.kpi .v.gd{color:var(--gold-bright)}
+.kpi .k{font-size:.44rem;font-weight:500;letter-spacing:.12em;color:var(--t3);
+  text-transform:uppercase;margin-top:.06rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the dive must be solid, not translucent over a dimmed page */
+/* funnel — tapering horizontal bars, unlike anything else on screen */
+.funnel{margin:.2rem 0 .1rem}
+.frow{display:flex;justify-content:center;margin-bottom:3px}
+.fbar{height:1.35rem;display:flex;align-items:center;justify-content:space-between;
+  padding:0 .4rem;width:0;transition:width .9s var(--e);transition-delay:calc(var(--i)*.08s);
+  background:linear-gradient(90deg,rgba(220,174,79,.34),rgba(220,174,79,.13));
+  border-left:2px solid var(--gold);border-radius:1px}
+.fbar .fk{font-size:.52rem;color:#dfe9ee;white-space:nowrap;overflow:hidden}
+.fbar .fv{font-size:.56rem;color:#fff;font-variant-numeric:tabular-nums;flex:none}
+
+/* stacked aging bar */
+.stack{display:flex;height:.75rem;border-radius:2px;overflow:hidden;margin:.15rem 0 .3rem;
+  border:1px solid rgba(164,193,207,.18)}
+.stack i{display:block;transition:flex-grow .9s var(--e)}
+.agkey{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.35rem}
+.agkey span{font-size:.44rem;letter-spacing:.1em;color:var(--t3);display:flex;align-items:center;gap:.2rem}
+.agkey i{width:.36rem;height:.36rem;border-radius:1px;display:block}
+
+/* thin data visualisation */
+.spark{display:flex;align-items:flex-end;gap:2px;height:3rem;margin:.35rem 0 .2rem}
+.spark i{flex:1;background:linear-gradient(180deg,var(--gold),rgba(157,119,54,.35));
+  border-radius:1px 1px 0 0;height:0;transition:height .9s var(--e)}
+.spark i.off{background:linear-gradient(180deg,#2d3941,rgba(45,57,65,.3))}
+.bar{height:2px;background:rgba(164,193,207,.14);margin:.16rem 0 .34rem;border-radius:1px}
+.bar i{display:block;height:100%;background:var(--gold);width:0;border-radius:1px;
+  transition:width 1s var(--e)}
+.bar i.g{background:var(--success)} .bar i.a{background:var(--warning)} .bar i.r{background:var(--danger)}
+.thumb{width:2.35rem;height:2.65rem;flex:none;border-radius:2px;overflow:hidden;
+  border:1px solid rgba(194,224,237,.24);position:relative;
+  background:linear-gradient(170deg,#1a2c38,#070e14);
+  filter:brightness(.75) saturate(.75) contrast(1.08)}
+.thumb canvas{width:100%;height:100%;display:block}
+.prow{display:flex;gap:.45rem;align-items:center;padding:.26rem 0;
+  border-bottom:1px solid rgba(164,193,207,.15)}
+.prow .pn{flex:1;min-width:0}
+.prow .pn .n{font-size:.62rem;font-weight:500;color:#e5edf1;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.prow .pn .s{font-size:.5rem;color:var(--t3)}
+.prow b{font-size:.68rem;font-weight:500;color:#fff}
+
+/* micro telemetry */
+.micro{position:absolute;font-size:.4rem;letter-spacing:.1em;color:rgba(120,134,142,.42);
+  pointer-events:none;font-variant-numeric:tabular-nums}
+.micro.tr{top:.5rem;right:.6rem}
+.micro.br{bottom:.42rem;right:.6rem}
+
+@keyframes pAmb{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 16px 35px rgba(0,0,0,.45)}
+  50%{box-shadow:inset 0 0 0 1px rgba(229,170,60,.3),0 0 14px rgba(229,170,60,.18),0 16px 35px rgba(0,0,0,.45)}}
+@keyframes pRed{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,255,255,.025),0 16px 35px rgba(0,0,0,.45)}
+  50%{box-shadow:inset 0 0 0 1px rgba(239,85,85,.34),0 0 16px rgba(239,85,85,.2),0 16px 35px rgba(0,0,0,.45)}}
+.card.warn{animation:pAmb 3s ease-in-out infinite}
+.card.urg{animation:pRed 2.8s ease-in-out infinite}
+
+/* ---------- AI core ---------- */
+.core{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);
+  width:23rem;aspect-ratio:1;z-index:6;cursor:pointer;
+  transition:transform .9s var(--e),opacity .7s ease,filter .7s ease}
+#core{width:100%;height:100%;display:block}
+.coreLabel{pointer-events:none;position:absolute;top:-2.6rem;left:50%;transform:translateX(-50%);
+  text-align:center;white-space:nowrap}
+.coreLabel .n{font-size:.62rem;letter-spacing:.28em;color:var(--gold);font-weight:500}
+.coreLabel .s{font-size:.82rem;letter-spacing:.02em;color:#fff;margin-top:.55rem;
+  min-height:1em;font-weight:400;opacity:.9}
+.coreCap{pointer-events:none;position:absolute;bottom:-3.2rem;left:50%;transform:translateX(-50%);
+  width:34rem;text-align:center;font-size:.72rem;line-height:1.6;color:#a7b4bb;
+  max-height:3.4rem;overflow:hidden}
+#wires{position:fixed;inset:0;z-index:5;pointer-events:none}
+
+/* ---------- executive briefing ---------- */
+.brief{position:fixed;left:50%;bottom:4rem;z-index:14;
+  width:53rem;transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto;
+  background:linear-gradient(180deg,rgba(11,18,24,.94),rgba(4,9,13,.97));
+  border:1px solid rgba(242,191,86,.72);border-radius:8px;padding:1rem 1.5rem 1.15rem;
+  box-shadow:0 0 6px rgba(238,185,74,.35),0 0 26px rgba(201,142,36,.12),
+             0 25px 60px rgba(0,0,0,.58),inset 0 1px 10px rgba(255,218,137,.04);
+  transition:opacity .5s ease,transform .75s var(--e)}
+body.briefing .brief{opacity:1;transform:translate(-50%,0) scale(1.03);pointer-events:auto;
+  border-color:rgba(255,214,122,.9);
+  box-shadow:0 0 10px rgba(238,185,74,.5),0 0 40px rgba(201,142,36,.18),
+             0 30px 70px rgba(0,0,0,.65),inset 0 1px 12px rgba(255,218,137,.06)}
+body.dive .brief{opacity:0;transform:translate(-50%,3rem) scale(.97);pointer-events:none}
+body.ambient .brief{opacity:.2}
+.brief .bh{display:flex;justify-content:space-between;font-size:.52rem;letter-spacing:.35em;
+  color:#a9b4b9;font-weight:500;padding-bottom:.7rem}
+.brief .body{display:flex;gap:1.4rem;align-items:flex-start}
+.brief .ring{width:5rem;height:5rem;flex:none}
+.brief h2{font-size:1.42rem;font-weight:400;color:#fff;margin-bottom:.4rem;
+  font-family:"Inter","Rajdhani",sans-serif}
+.brief p{font-size:.88rem;line-height:1.42;color:#d5dcdf;max-width:38rem;font-weight:400}
+.tiles{display:flex;gap:.6rem;margin-top:.9rem}
+.tile{flex:1;background:rgba(7,10,12,.76);border:1px solid rgba(218,165,63,.38);
+  border-radius:5px;padding:.55rem .75rem;display:flex;gap:.6rem;align-items:center}
+.tile svg{width:1.25rem;height:1.25rem;stroke:var(--gold-bright);fill:none;stroke-width:1.4;flex:none}
+.tile .k{font-size:.72rem;font-weight:500;color:#fff}
+.tile .v{font-size:.52rem;color:#8e9ba2;letter-spacing:.06em;margin-top:.08rem}
+.tile .n{font-size:.82rem;color:var(--gold-bright);font-weight:500;margin-top:.1rem}
+.brief .rulegold{height:1px;margin-top:.85rem;
+  background:linear-gradient(90deg,transparent,rgba(222,173,70,.5),transparent)}
+.brief .motto{text-align:center;font-size:.5rem;letter-spacing:.42em;color:var(--gold-muted);
+  padding-top:.5rem}
+
+/* ---------- deep dive ---------- */
+#dive{position:fixed;inset:7% 6% 8%;z-index:16;opacity:0;pointer-events:none;
+  transform:scale(.93);transform-origin:center;display:flex;flex-direction:column;
+  background:#060b10;background-image:linear-gradient(180deg,rgba(11,18,24,.96),rgba(3,7,11,.99));
+  border:1px solid rgba(242,191,86,.6);border-radius:8px;padding:1.15rem 1.6rem 1.3rem;
+  box-shadow:0 0 0 1px rgba(242,191,86,.25),0 0 10px rgba(238,185,74,.3),
+             0 0 40px rgba(201,142,36,.12),0 30px 70px rgba(0,0,0,.65);
+  transition:opacity .5s ease,transform .85s var(--e)}
+body.dive #dive{opacity:1;transform:scale(1);pointer-events:auto}
+body.dive .arc{opacity:0;visibility:hidden}
+body.dive .ticker,body.dive #city,body.dive #dust,body.dive .envA{opacity:.25}
+body.dive .core{opacity:0;visibility:hidden}
+body.dive .stats{opacity:.3;transition:opacity .5s}
+#dive .dh{display:flex;justify-content:space-between;align-items:center;flex:none;
+  padding-bottom:.7rem;border-bottom:1px solid rgba(164,193,207,.18);margin-bottom:1rem}
+#dive .dh .l{display:flex;gap:.7rem;align-items:center}
+#dive .dh svg{width:1.5rem;height:1.5rem;stroke:var(--gold-bright);fill:none;stroke-width:1.4}
+#dive .dh h2{font-size:1.7rem;font-weight:400;letter-spacing:.16em;color:#fff}
+#dive .dh .esc{font-size:.8rem;letter-spacing:.2em;color:var(--gold);background:rgba(242,191,86,.08);border:1px solid rgba(242,191,86,.45);border-radius:4px;padding:.55rem 1.1rem;cursor:pointer;font-family:inherit}
+#dive .dh .esc:hover{background:rgba(242,191,86,.2);color:#fff}
+#dive .esc{font-size:.8rem;letter-spacing:.2em;color:var(--gold);background:rgba(242,191,86,.08);border:1px solid rgba(242,191,86,.45);border-radius:4px;padding:.55rem 1.1rem;cursor:pointer;font-family:inherit}
+#dive .esc:hover{background:rgba(242,191,86,.2);color:#fff}
+#dive .tile-btn{cursor:pointer;transition:border-color .2s} #dive .tile-btn:hover{border-color:var(--gold)}
+#dive .list-search{display:block;width:100%;margin:.4rem 0 .6rem;padding:.6rem .9rem;font:inherit;font-size:1rem;color:#fff;background:rgba(20,32,42,.85);border:1px solid rgba(242,191,86,.35);border-radius:4px;outline:none}
+#dive .list-search:focus{border-color:var(--gold)}
+.dbody{flex:1;min-height:0;overflow:auto}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem 1.5rem}
+/* sub-screens are read from across the room - everything steps up */
+#dive .ln{font-size:1.15rem;padding:.5rem 0;gap:.8rem}
+#dive .ln.sub span{font-size:.9rem}
+#dive .sect{font-size:.8rem;margin-top:1rem}
+#dive .big{font-size:2.9rem} #dive .big.sm{font-size:1.9rem}
+#dive .lbl{font-size:.82rem}
+#dive .delta{font-size:.95rem}
+#dive .kpi .v{font-size:1.6rem} #dive .kpi .k{font-size:.72rem}
+#dive .fbar .fk{font-size:.9rem} #dive .fbar .fv{font-size:.95rem}
+#dive .agkey span{font-size:.75rem}
+#dive .prow .pn .n{font-size:1.05rem} #dive .prow .pn .s{font-size:.82rem} #dive .prow b{font-size:1.1rem}
+#dive .dcard{padding:1.1rem 1.3rem}
+#dive .dgrid{gap:1.3rem 2rem}
+#dive .dh h2{font-size:2.3rem}
+#dive .dh svg{width:2rem;height:2rem}
+@media (max-width:1100px){
+  .dgrid{grid-template-columns:repeat(2,1fr)}
+  .dgrid .full,.dgrid .half{grid-column:1/3}
+}
+@media (max-width:760px){
+  .dgrid{grid-template-columns:1fr}
+  .dgrid .full,.dgrid .half{grid-column:1}
+  #dive{inset:4% 4% 5%;padding:.9rem 1rem 1rem}
+  #dive .ln{font-size:.9rem}
+}
+.dgrid .full{grid-column:1/5} .dgrid .half{grid-column:span 2}
+.dcard{border:1px solid rgba(194,224,237,.34);background:rgba(20,32,42,.85);
+  padding:.75rem .9rem;border-radius:5px}
+
+.cal-head{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin:.6rem 0 .3rem}
+.cal-head div{font-size:.7rem;letter-spacing:.2em;color:var(--t3);text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}
+.cal-cell{min-height:5.6rem;border:1px solid rgba(194,224,237,.18);background:rgba(20,32,42,.55);border-radius:4px;padding:.35rem .45rem;overflow:hidden}
+.cal-cell.empty{border-color:transparent;background:transparent}
+.cal-cell.today{border-color:var(--gold);box-shadow:0 0 0 1px rgba(242,191,86,.35) inset}
+.cal-n{font-size:.85rem;color:#fff;font-weight:500;margin-bottom:.2rem}
+.cal-cell.today .cal-n{color:var(--gold-bright)}
+.cal-ev{font-size:.72rem;line-height:1.35;color:#dfe9ee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:2px solid rgba(127,178,201,.7);padding-left:.3rem;margin-top:.15rem}
+.cal-ev.crew{border-left-color:var(--gold);color:var(--gold-bright)}
+.cal-ev.more{border:0;color:var(--t3)}
+/* ---------- fixed stats band ---------- */
+.stats{display:flex;margin:.5rem 2.1rem .2rem;flex:none;
+  background:linear-gradient(180deg,rgba(220,174,79,.045),rgba(220,174,79,.012));
+  border-top:1px solid rgba(220,174,79,.28);border-bottom:1px solid rgba(220,174,79,.28)}
+.stat{flex:1;padding:.7rem 1.15rem;border-right:1px solid rgba(164,193,207,.14)}
+.stat:last-child{border-right:0}
+.stat .k{font-size:.6rem;font-weight:500;letter-spacing:.2em;color:#9aa8b0;text-transform:uppercase}
+.stat .v{font-size:1.72rem;font-weight:500;color:#fff;line-height:1.15;
+  font-variant-numeric:tabular-nums;margin-top:.12rem}
+.stat .v.gd{color:var(--gold-bright)}
+.stat .d{font-size:.62rem;font-weight:500;margin-top:.06rem}
+.stat .d.up{color:var(--success)} .stat .d.wa{color:var(--warning)} .stat .d.n{color:var(--t3)}
+
+/* ---------- rail ---------- */
+.rail{display:flex;align-items:center;gap:1rem;padding:.3rem 2.1rem .55rem;flex:none;
+  font-size:.48rem;letter-spacing:.2em;color:var(--t3);font-weight:500}
+.rail .sp{flex:1}
+.rail #railName{color:var(--gold);letter-spacing:.24em}
+.rail .mods{display:flex;gap:.4rem}
+.rail .mods i{width:.3rem;height:.3rem;border-radius:50%;background:rgba(164,193,207,.2);
+  display:block;transition:.4s;cursor:pointer}
+.rail .mods i.on{background:var(--gold);box-shadow:0 0 6px rgba(220,174,79,.6);transform:scale(1.5)}
+.foot-l,.foot-r{position:fixed;bottom:1.1rem;font-size:.48rem;letter-spacing:.22em;
+  color:var(--t3);z-index:4;line-height:1.9}
+.foot-l{left:2.1rem;display:flex;gap:.7rem;align-items:flex-end}
+.foot-l svg{width:1.8rem;height:1.8rem}
+.foot-r{right:2.1rem;text-align:right}
+
+body.ambient .card{opacity:.12!important}
+body.ambient .top,body.ambient .rail,body.ambient .stats{opacity:.25;transition:opacity 1.2s}
+.ambientCard{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:11;
+  text-align:center;opacity:0;pointer-events:none;transition:opacity 1s}
+body.ambient .ambientCard{opacity:1}
+.ambientCard .l{font-size:.55rem;letter-spacing:.38em;color:var(--gold)}
+.ambientCard .s{font-size:.9rem;letter-spacing:.14em;color:#a7b4bb;margin-top:.7rem;line-height:2.1}
+
+.boot{position:fixed;inset:0;z-index:40;background:#030609;display:flex;
+  align-items:center;justify-content:center;flex-direction:column;gap:1rem;transition:opacity .7s}
+.boot.gone{opacity:0;pointer-events:none}
+.boot .bm{width:4rem;height:4rem;opacity:0;animation:bIn .6s ease .3s forwards}
+.boot .bt{font-size:.62rem;letter-spacing:.5em;color:var(--gold);opacity:0;animation:bIn .6s ease .55s forwards}
+.boot .bl{width:15rem;height:1px;background:rgba(220,174,79,.15);opacity:0;
+  animation:bIn .4s ease .8s forwards;position:relative;overflow:hidden}
+.boot .bl i{position:absolute;inset:0;background:var(--gold);transform:scaleX(0);
+  transform-origin:left;animation:bFill 1.5s var(--e) .9s forwards}
+@keyframes bIn{to{opacity:1}} @keyframes bFill{to{transform:scaleX(1)}}
+.enter{opacity:0;transform:translateY(1rem);animation:eIn .8s var(--e) forwards}
+@keyframes eIn{to{opacity:1;transform:none}}
+
+/* ---------- live ticker ---------- */
+.ticker{position:relative;z-index:13;display:flex;align-items:stretch;flex:none;
+  margin:0 2.1rem;height:1.85rem;overflow:hidden;
+  border-top:1px solid rgba(164,193,207,.16);border-bottom:1px solid rgba(164,193,207,.16);
+  background:linear-gradient(180deg,rgba(255,255,255,.018),transparent)}
+.ticker .tag{flex:none;display:flex;align-items:center;gap:.32rem;padding:0 .8rem;
+  font-size:.5rem;letter-spacing:.24em;color:#04060a;background:var(--gold);font-weight:600}
+.ticker .tag i{width:.32rem;height:.32rem;border-radius:50%;background:#04060a;
+  animation:liveBlink 2s ease-in-out infinite}
+@keyframes liveBlink{0%,100%{opacity:.25}50%{opacity:1}}
+.feed{display:flex;align-items:center;flex:1;overflow:hidden;position:relative}
+.tItem{display:flex;align-items:center;gap:.42rem;flex:none;padding:0 1rem;
+  border-right:1px solid rgba(164,193,207,.12);white-space:nowrap;
+  animation:tIn .5s var(--e)}
+@keyframes tIn{from{opacity:0;transform:translateX(-1.2rem)}to{opacity:1;transform:none}}
+.tItem .t{font-size:.46rem;color:var(--t4);font-variant-numeric:tabular-nums}
+.tItem .d{width:.3rem;height:.3rem;border-radius:50%;flex:none}
+.tItem .x{font-size:.58rem;letter-spacing:.06em}
+.tItem.ok  .d{background:var(--success)} .tItem.ok  .x{color:var(--success)}
+.tItem.hot .d{background:var(--danger)}  .tItem.hot .x{color:var(--danger)}
+.tItem.me  .d{background:var(--gold)}    .tItem.me  .x{color:var(--gold-bright)}
+.tItem.biz .d{background:#6ba9ff}        .tItem.biz .x{color:#8fbdff}
+.tItem.sys .d{background:#4a5760}        .tItem.sys .x{color:#b6c2c8}
+.feed:after{content:"";position:absolute;right:0;top:0;bottom:0;width:5rem;
+  pointer-events:none;background:linear-gradient(90deg,transparent,#050a0e)}
+
+/* ---------- telemetry rail, right edge ---------- */
+.telem{position:fixed;right:.6rem;top:auto;bottom:4.6rem;width:15rem;z-index:13;pointer-events:none;background:rgba(6,11,16,.82);padding:.5rem .6rem;border-radius:5px;border:1px solid rgba(220,174,79,.12);
+  opacity:.85;transition:opacity .5s}
+body.dive .telem,body.briefing .telem{opacity:.25}
+.telem .th{font-size:.44rem;letter-spacing:.26em;color:var(--gold);text-align:right;
+  padding-bottom:.3rem;border-bottom:1px solid rgba(220,174,79,.18);margin-bottom:.35rem}
+.telem .row{display:flex;justify-content:flex-end;gap:.4rem;font-size:.52rem;
+  line-height:1.9;animation:tIn .4s var(--e)}
+.telem .row .t{color:var(--t4);font-variant-numeric:tabular-nums;flex:none}
+.telem .row .x{color:#9fadb5;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.telem .row.ok .x{color:var(--success)}
+.telem .row.hot .x{color:var(--danger)}
+.telem .row.me .x{color:var(--gold-bright)}
+</style></head><body>
+
+<div class="boot" id="boot"><svg class="bm" viewBox="0 0 56 42" fill="none">
+ <path d="M2 39 L15 12 L21 22 L27 8 L38 27 L43 19 L54 39 Z" stroke="#dcae4f" stroke-width="1.3"
+   fill="url(#mg)" stroke-linejoin="round"/>
+ <path d="M8 39 L15 25 L20 33" stroke="#f1c76b" stroke-width="1"/>
+ <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#dcae4f" stop-opacity=".30"/>
+   <stop offset="1" stop-color="#dcae4f" stop-opacity=".04"/></linearGradient></defs></svg>
+  <div class="bt">C.H.I.E.F.</div><div class="bl"><i></i></div></div>
+
+<div class="envA"><i></i><i></i><i></i><i></i><i></i><i></i>
+  <span class="rib l1"></span><span class="rib l2"></span><span class="rib l3"></span>
+  <span class="rib r1"></span><span class="rib r2"></span><span class="rib r3"></span>
+  <span class="lamp l"></span><span class="lamp r"></span>
+  <div class="gtrace a"></div><div class="gtrace b"></div><div class="gtrace c"></div>
+  <div class="gtrace d"></div><div class="gtrace e"></div></div>
+<canvas id="city"></canvas><canvas id="dust"></canvas>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><svg class="mark" viewBox="0 0 56 42" fill="none">
+ <path d="M2 39 L15 12 L21 22 L27 8 L38 27 L43 19 L54 39 Z" stroke="#dcae4f" stroke-width="1.3"
+   fill="url(#mg)" stroke-linejoin="round"/>
+ <path d="M8 39 L15 25 L20 33" stroke="#f1c76b" stroke-width="1"/>
+ <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#dcae4f" stop-opacity=".30"/>
+   <stop offset="1" stop-color="#dcae4f" stop-opacity=".04"/></linearGradient></defs></svg>
+      <div><div class="nm">ATLANTIC</div><div class="sb">ROOFING &amp; WATERPROOFING</div></div>
+      <div class="cred">BUILD<br>PROTECT<br>OUTPERFORM</div></div>
+    <div class="title"><div class="eyebrow">AI ASSISTANT</div>
+      <h1>C.H.I.E.F.</h1>
+      <div class="tag">PEOPLE / PROJECTS / PROFITS / A STRONGER TOMORROW</div></div>
+    <div class="meta">
+      <div><div class="when">POMPANO BEACH, FL</div>
+        <div class="clock" id="clk">9:24 AM</div>
+        <div class="when" id="wdate">Thu, Sep 4, 2026</div></div>
+      <div class="wx"><svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/>
+ <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg><div><div class="t">82°</div>
+        <div class="c">Overcast<br>Feels like 88°</div></div></div></div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="stage">
+    <div class="arc" id="arc"></div>
+    <div class="core"><canvas id="core"></canvas>
+      <div class="coreLabel"><div class="n">C.H.I.E.F.</div><div class="s">Standing by</div></div>
+      <div class="coreCap"></div></div>
+  </div>
+
+  <div class="ticker">
+    <div class="tag"><i></i>LIVE</div>
+    <div class="feed" id="feed"></div>
+  </div>
+
+  <div class="rail"><span id="railName">FINANCE</span>
+    <div class="mods" id="railDots"></div><span class="sp"></span>
+    <span>SCROLL OR ← → TO MOVE · CLICK TO DIVE IN · ESC BACK · B BRIEFING · C CEO MODE</span></div>
+</div>
+
+<div class="foot-l"><svg class="mark" viewBox="0 0 56 42" fill="none">
+ <path d="M2 39 L15 12 L21 22 L27 8 L38 27 L43 19 L54 39 Z" stroke="#dcae4f" stroke-width="1.3"
+   fill="url(#mg)" stroke-linejoin="round"/>
+ <path d="M8 39 L15 25 L20 33" stroke="#f1c76b" stroke-width="1"/>
+ <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1">
+   <stop offset="0" stop-color="#dcae4f" stop-opacity=".30"/>
+   <stop offset="1" stop-color="#dcae4f" stop-opacity=".04"/></linearGradient></defs></svg><div>SOUTH FLORIDA<br>BUILT DIFFERENT</div></div>
+<div class="foot-r">ROOFS PROTECT PEOPLE<br>PEOPLE BUILD WHAT'S NEXT</div>
+
+<div class="telem" id="telemRail"></div>
+<canvas id="wires"></canvas><div class="edgefade"></div><div class="vig"></div>
+
+<div class="brief" id="brief">
+  <div class="bh"><span>E X E C U T I V E &nbsp; B R I E F I N G</span><span id="briefWhen"></span></div>
+  <div class="body">
+    <svg class="ring" viewBox="0 0 100 100" fill="none">
+      <circle cx="50" cy="50" r="47" stroke="rgba(220,174,79,.3)" stroke-width="1"/>
+      <circle cx="50" cy="50" r="39" stroke="rgba(220,174,79,.6)" stroke-width="1.4" stroke-dasharray="64 26"/>
+      <path d="M22 50h5l4-16 5 32 5-24 4 16 4-8 4 4h7" stroke="#ffd67a" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h2>Good morning, Erick.</h2><p></p><div class="tiles"></div></div></div>
+  <div class="rulegold"></div>
+  <div class="motto">BUILDING A STRONGER TOMORROW</div>
+</div>
+
+<div class="dive" id="dive">
+  <div class="dh"><div class="l"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"></svg>
+    <h2>MODULE</h2></div><button class="esc" type="button" onclick="CHIEF_UI.undive()">&#8592; BACK TO HUD &nbsp;·&nbsp; ESC</button></div>
+  <div class="dbody"></div></div>
+
+<div class="ambientCard"><div class="l">C.H.I.E.F. · SYSTEMS ONLINE</div>
+  <div class="s">12 ACTIVE PROJECTS<br>6 BIDS PENDING<br>NEXT MEETING 11:00 AM</div></div>
+
+<script>
+/* ================= state ================= */
+const S={IDLE:"IDLE",LISTENING:"LISTENING",PROCESSING:"PROCESSING",SPEAKING:"SPEAKING",
+  NAVIGATING:"NAVIGATING",DIVE:"DIVE",BRIEFING:"BRIEFING",AMBIENT:"AMBIENT"};
+let state=S.IDLE;
+function setState(s){
+  if(s===state) return;
+  state=s;
+  document.body.classList.toggle("briefing", s===S.BRIEFING);
+  document.body.classList.toggle("dive",     s===S.DIVE);
+  document.body.classList.toggle("ambient",  s===S.AMBIENT);
+  // nothing behind a full-screen dive needs to keep drawing
+  try{ if(window.setPaused) window.setPaused(s===S.DIVE); }catch(e){}
+}
+
+const ICON={
+ command:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+ sales:'<path d="M3 20h18"/><rect x="5" y="12" width="3" height="8"/><rect x="10.5" y="8" width="3" height="12"/><rect x="16" y="4" width="3" height="16"/>',
+ production:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>',
+ bids:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+ cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+ finance:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ projects:'<rect x="3" y="9" width="7" height="12"/><rect x="14" y="3" width="7" height="18"/><path d="M5.5 12h2M5.5 15h2M16.5 6h2M16.5 9h2M16.5 12h2"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ comms:'<rect x="2" y="4" width="20" height="16" rx="1"/><path d="m2 6 10 7 10-7"/>',
+ social:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+ weather:'<path d="M17.5 19a4.5 4.5 0 0 0 0-9 6 6 0 0 0-11.6 1.6A3.5 3.5 0 0 0 6.5 19z"/>',
+ intel:'<path d="M9 21h6M10 17h4"/><path d="M12 3a6 6 0 0 1 3.5 10.9c-.5.4-.8 1-.8 1.6H9.3c0-.6-.3-1.2-.8-1.6A6 6 0 0 1 12 3z"/>'
+};
+const fmtDay = iso => { if(!iso) return "—"; const d=new Date(String(iso).slice(0,10)+"T12:00:00"); return isNaN(d)?iso:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}).toUpperCase(); };
+const esc = t => String(t||"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const money = v => v>=1e6 ? "$"+(v/1e6).toFixed(2)+"M" : v>=1e3 ? "$"+Math.round(v/1e3)+"K" : "$"+Math.round(v||0);
+
+const MODULES=[
+ {id:"command",name:"COMMAND",sub:"SYSTEM STATUS",w:0,card:d=>`
+   ${["AI Assistant|Online","Microsoft 365|"+(d.msSignedIn===false?"Signed out":"Connected"),
+      "Bid watcher|"+((d.newBids||[]).length||d.msSignedIn?"Running":"Idle"),
+      "Dataforma|"+(d.dfConnected?"Connected":"Not connected"),"QuickBooks|"+(d.qbConnected?"Weekly export":"Pending"),"QXO API|Requested"]
+     .map(x=>{const[k,v]=x.split("|");const bad=/pending|requested|offline|not connected|signed out/i.test(v);
+     return `<div class="ln"><span><i class="dot "${bad?"a":"g"}"></i>${k}</span><b class="${bad?"a":"g"}">${v}</b></div>`}).join("")}
+   <div class="sect">CATALOG</div>
+   <div class="ln"><span>Items priced</span><b>${(d.catalog||0).toLocaleString()}</b></div>
+   <div class="ln"><span>Placeholders</span><b class="a">${d.placeholders||0}</b></div>
+   <div class="ln"><span>Approvals filed</span><b>${d.approvals||0}</b></div>
+   <div class="ln"><span>Assemblies on file</span><b>${d.approvals||0}</b></div>
+   <div class="sect">TODAY</div>
+   <div class="ln"><span>Commands heard</span><b>${d.heard||0}</b></div>
+   <div class="ln"><span>Contacts logged</span><b>${d.logged||0}</b></div>
+   <div class="ln"><span>Documents read</span><b>${d.docsRead||0}</b></div>
+   <canvas class="wire" width="220" height="150" style="width:100%;margin:.4rem 0 .2rem"></canvas>
+   <div style="font-size:.5rem;letter-spacing:.16em;color:var(--t3);text-align:center;padding:.2rem 0 .35rem">
+     SMART ROOFING<br>STRONGER BUSINESSES</div>
+   <div class="kpis"><div class="kpi"><div class="v gd">11.7K</div><div class="k">CATALOG</div></div><div class="kpi"><div class="v">3</div><div class="k">APPROVALS</div></div><div class="kpi"><div class="v">324</div><div class="k">TO PRICE</div></div></div>`},
+
+ {id:"sales",name:"SALES",sub:"PIPELINE",w:2,card:d=>`
+   ${d.sales?`<div class="ln" style="border:0;padding-bottom:.1rem"><span style="color:var(--gold-bright);letter-spacing:.12em;font-size:.55rem">Q${d.goalQ} GOAL · ${money(d.goalQValue)}${d.goalIsCurrent?"":" · STARTS "+["","JAN","APR","JUL","OCT"][d.goalQ]+" 1"}</span><b class="${d.goalPct>=100?"g":d.goalPct>=50?"":"a"}">${money(d.goalSold)} · ${d.goalPct}%</b></div>
+   <div class="bar" style="height:.45rem"><i data-w="${d.goalPct}" class="${d.goalPct>=50?"":"a"}"></i></div>
+   <div class="ln sub"><span>SOLD · WEEK ${money(d.soldWeek)} · MONTH ${money(d.soldMonth)} · YTD ${money(d.soldYtd)}</span></div>`:""}
+   <div class="big gold" data-count="${d.pipeline}" data-money="1">$0</div>
+   <div class="lbl">ACTIVE PIPELINE</div><div class="delta up">▲ ${d.pipelineDelta}</div>
+   <div class="sect">FUNNEL</div>
+   <div class="funnel">
+     ${d.stages.map((s,i)=>`
+       <div class="frow"><div class="fbar" data-w="${s.pct}" style="--i:${i}">
+         <span class="fk">${s.k}</span><span class="fv">${s.v}</span></div></div>`).join("")}
+   </div>
+   <div class="sect">BY REP</div>
+   ${d.byRep.map(r=>`<div class="ln"><span>${r.k}</span><b>${r.v}</b></div>`).join("")}
+   <div class="sect">LARGEST OPEN</div>
+   ${d.largest.slice(0,3).map(x=>`<div class="ln"><span>${x.n}</span><b class="gd">${x.v}</b></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v">${d.accounts}</div><div class="k">ACCOUNTS</div></div><div class="kpi"><div class="v gd">${money(d.verbalValue)}</div><div class="k">VERBAL</div></div><div class="kpi"><div class="v">${d.reps}</div><div class="k">REPS</div></div></div>`},
+
+ {id:"production",name:"PRODUCTION",sub:"JOBS IN PROGRESS",w:1,card:d=>`
+   <div class="big" data-count="${d.activeJobs}">0</div><div class="lbl">ACTIVE JOBS</div>
+   <div class="sect">HEALTH</div>
+   <div class="ln"><span><i class="dot g"></i>On schedule</span><b class="g">${d.onSchedule}</b></div>
+   <div class="ln"><span><i class="dot a"></i>At risk</span><b class="a">${d.atRisk}</b></div>
+   <div class="ln"><span><i class="dot r"></i>Delayed</span><b class="r">${d.delayed}</b></div>
+   <div class="sect">ON THE SCHEDULE</div>
+   ${(d.dfSchedule||[]).slice(0,5).map(j=>`<div class="ln"><span>${j.name}</span><b class="${/PROGRESS/i.test(j.status)?"g":""}">${j.when?fmtDay(j.when):j.status}</b></div>`).join("")||
+     (d.jobs||[]).map(j=>`<div class="ln"><span>${j.name}</span><b>${j.pct}%</b></div>`).join("")||
+     '<div class="ln"><span>Nothing scheduled</span></div>'}
+   <div class="kpis"><div class="kpi"><div class="v">${d.activeJobs}</div><div class="k">ACTIVE</div></div><div class="kpi"><div class="v" style="color:var(--warning)">${d.atRisk}</div><div class="k">AT RISK</div></div><div class="kpi"><div class="v">${d.crews}</div><div class="k">CREWS</div></div></div>`},
+
+ {id:"bids",name:"BIDS",sub:"UPCOMING DEADLINES",w:3,card:d=>`
+   ${(d.newBids||[]).length ? `<div class="sect" style="border:0;margin-top:0;color:var(--gold-bright)">
+      ${d.newBids.length} CAME IN BY EMAIL</div>
+     ${d.newBids.slice(0,3).map(b=>`
+       <div class="ln"><span><i class="dot ${(b.missing||[]).length?"a":"g"}"></i>${b.project_name||"Untitled"}</span>
+         <b class="${(b.missing||[]).length?"a":"g"}">${(b.missing||[]).length?"NEEDS INFO":"READY"}</b></div>
+       <div class="ln sub"><span>${b.address||b.requester_company||""}</span></div>`).join("")}
+     <div class="sect">DEADLINES</div>` : ""}
+   ${(d.dfBidsUnlogged||[]).length ? `<div class="sect" style="color:var(--gold-bright)">${d.dfBidsUnlogged.length} IN DATAFORMA, NOT IN LOG</div>
+     ${d.dfBidsUnlogged.slice(0,3).map(b=>`<div class="ln"><span>${b.name}</span><b class="a">${b.amount?money(b.amount):b.status}</b></div>`).join("")}
+     <div class="sect">DEADLINES</div>` : ""}
+   ${d.bids.map(b=>`
+     <div class="ln"><span>${b.name}</span><b class="${b.urgent?"r":b.soon?"a":""}">${b.due}</b></div>
+     <div class="ln sub"><span>${b.client}</span><b style="font-size:.56rem;color:var(--gold)">${b.value}</b></div>`).join("")}
+   <div class="sect">TOTAL OUT</div>
+   <div style="display:flex;gap:1.4rem;align-items:baseline">
+     <div><div class="big sm" data-count="${d.bidCount}">0</div><div class="lbl">BIDS</div></div>
+     <div><div class="big sm" data-count="${d.bidValue}" data-money="1">$0</div><div class="lbl">VALUE</div></div></div>
+   <div class="kpis"><div class="kpi"><div class="v">${d.bidCount}</div><div class="k">ACTIVE BIDS</div></div><div class="kpi"><div class="v gd">${money(d.bidValue)}</div><div class="k">TOTAL VALUE</div></div><div class="kpi"><div class="v" style="color:var(--danger)">${d.pastDue}</div><div class="k">PAST DUE</div></div></div>`},
+
+ {id:"cash",name:"CASH",sub:"COLLECT · PAY · POSITION",w:1,card:d=>{
+   const q=d.qb||{}, ar=q.ar, ap=q.ap;
+   if(!ar&&!ap) return `<div class="ln"><span>Waiting on the QuickBooks export</span></div>`;
+   const arNow=ar?ar.current+ar.buckets.d30:0, arLate=ar?ar.buckets.d60+ar.buckets.d90+ar.buckets.over:0;
+   const apNow=ap?ap.current+ap.buckets.d30:0, apLate=ap?ap.buckets.d60+ap.buckets.d90+ap.buckets.over:0;
+   return `<div class="big ${(arNow-apNow)>=0?"g":"r"}">${(arNow-apNow)<0?"-":""}${money(Math.abs(arNow-apNow))}</div><div class="lbl">COLLECTIBLE NOW MINUS DUE NOW</div>
+   <div class="sect">RECEIVABLE</div>
+   <div class="ln"><span>Current + 30 days</span><b class="g">${money(arNow)}</b></div>
+   <div class="ln"><span>Past 60 days</span><b class="r">${money(arLate)}</b></div>
+   <div class="sect">PAYABLE</div>
+   <div class="ln"><span>Current + 30 days</span><b>${money(apNow)}</b></div>
+   <div class="ln"><span>Past 60 days</span><b class="a">${money(apLate)}</b></div>
+   <div class="sect">CHASE FIRST</div>
+   ${(ar?ar.largest:[]).filter(c=>c.total-(c.current||0)>0).slice(0,3).map(c=>`<div class="ln"><span>${c.name}</span><b class="a">${money(c.over60||0)}</b></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v gd">${money(ar?ar.total:0)}</div><div class="k">AR OPEN</div></div><div class="kpi"><div class="v">${money(ap?ap.total:0)}</div><div class="k">AP OPEN</div></div><div class="kpi"><div class="v" style="color:var(--warning)">${money(arLate)}</div><div class="k">AR 60+</div></div></div>`}},
+
+ {id:"finance",name:"FINANCE",sub:"MONTH TO DATE",w:2,card:d=>`
+   <div class="big gold" data-count="${d.ytdIncome||0}" data-money="1">$0</div>
+   <div class="lbl">INCOME YEAR TO DATE</div><div class="delta ${/^\+/.test(d.revDelta||"")?"up":"wa"}">${d.revDelta||""}</div>
+   <div class="sect">THIS YEAR</div>
+   <div class="ln"><span>Gross profit</span><b class="${(d.gp||0)>0?"g":"r"}">${money(d.gp||0)}</b></div>
+   <div class="ln"><span>Net income</span><b class="${(d.ytdNet||0)>=0?"g":"r"}">${(d.ytdNet||0)<0?"-":""}${money(Math.abs(d.ytdNet||0))}</b></div>
+   <div class="ln"><span>Issued this month · log</span><b>${money(d.revenue||0)}</b></div>
+   <div class="sect">AR AGING · ${money(d.arValue||0)}</div>
+   <div class="stack">
+     ${(d.aging||[]).map(a=>`<i style="flex:${a.v};background:${a.c}" title="${a.k}"></i>`).join("")}
+   </div>
+   <div class="agkey">
+     ${(d.aging||[]).map(a=>`<span><i style="background:${a.c}"></i>${a.k}</span>`).join("")}
+   </div>
+   ${(d.aging||[]).map(a=>`<div class="ln"><span>${a.k}</span><b class="${a.t||""}">${money(a.v)}</b></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v">${d.margin||"—"}</div><div class="k">GROSS MARGIN</div></div><div class="kpi"><div class="v gd">${money(d.arValue||0)}</div><div class="k">AR OPEN</div></div><div class="kpi"><div class="v" style="color:var(--warning)">${money(d.arOver60||0)}</div><div class="k">AR 60+ DAYS</div></div></div>`},
+
+ {id:"projects",name:"SERVICE",sub:"OPEN WORK ORDERS",w:1,card:d=>`
+   <div class="big" data-count="${(d.service||[]).length}">0</div><div class="lbl">OPEN SERVICE CALLS</div>
+   <div class="sect">BY STATUS</div>
+   ${["REPORTED","SCHEDULED","IN-PROGRESS","ESTIMATE REQUESTED","ESTIMATE COMPLETED","BUDGETED / PROPOSED","ON-HOLD"].map(k=>{const n=(d.service||[]).filter(x=>x.status===k).length; return `<div class="ln"><span>${k}</span><b class="${k==="REPORTED"&&n?"a":""}">${n}</b></div>`;}).join("")}
+   <div class="sect">NEWEST</div>
+   ${(d.service||[]).slice(0,4).map(x=>`<div class="ln"><span>${x.name}</span><b class="${/REPORTED/i.test(x.status)?"a":""}">${x.status}</b></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v">${(d.service||[]).length}</div><div class="k">OPEN</div></div><div class="kpi"><div class="v" style="color:var(--success)">${d.onSchedule}</div><div class="k">ON SCHEDULE</div></div></div>`},
+
+ {id:"calendar",name:"CALENDAR",sub:"TODAY",w:1,card:d=>`
+   ${d.events.map(e=>`
+     <div class="ln"><span><i class="dot ${e.now?"a":"n"}"></i>${e.time}</span></div>
+     <div class="ln sub"><span style="color:var(--ink);font-size:.62rem">${e.title}</span></div>`).join("")}
+   <div class="sect">NEXT</div>
+   <div class="ln"><span>${d.nextTitle}</span><b class="${d.nextSoon?"a":""}">${d.nextIn}</b></div>
+   <div class="kpis"><div class="kpi"><div class="v">${d.events.length}</div><div class="k">MEETINGS TODAY</div></div><div class="kpi"><div class="v gd">${d.nextIn}</div><div class="k">NEXT</div></div></div>`},
+
+ {id:"comms",name:"COMMS",sub:"BID REQUESTS",w:2,card:d=>`
+   ${d.msSignedIn===false?'<div class="ln"><span><i class="dot r"></i>Microsoft not signed in</span><b class="r">/auth/login</b></div>':""}
+   ${(d.drafts||0)?`<div class="ln"><span><i class="dot a"></i>Drafts waiting in Outlook</span><b class="a">${d.drafts}</b></div>`:""}
+   ${d.mail.map(m=>`
+     <div class="ln"><span><i class="dot ${m.pri==="hot"?"r":m.pri==="warn"?"a":"n"}"></i>${m.from}</span>
+       <b style="font-size:.5rem;color:var(--faint)">${m.ago}</b></div>
+     <div class="ln sub"><span>${m.subject}</span></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v">${d.unread}</div><div class="k">NEW BIDS</div></div><div class="kpi"><div class="v" style="color:var(--warning)">${d.flagged}</div><div class="k">NEED INFO</div></div><div class="kpi"><div class="v">${d.drafts||0}</div><div class="k">DRAFTS</div></div></div>`},
+
+ {id:"social",name:"SOCIAL",sub:"AWAITING APPROVAL",w:1,card:d=>{
+   const p=d.post; if(!p) return `<div class="ln"><span>Nothing drafted</span></div>
+     <div class="sect">POSTED</div>
+     <div class="ln"><span>On record</span><b>${d.postCount||0}</b></div>
+     <div class="kpis"><div class="kpi"><div class="v">${d.postCount||0}</div><div class="k">ON RECORD</div></div></div>`;
+   return `<div class="sect" style="border:0;margin-top:0">LINKEDIN</div>
+   <div class="ln sub"><span style="white-space:normal;color:var(--mute)">${p.linkedin}</span></div>
+   <div class="sect">INSTAGRAM</div>
+   <div class="ln sub"><span style="white-space:normal;color:var(--mute)">${p.instagram}</span></div>
+   <div class="sect">PHOTO</div>
+   <div style="display:flex;gap:.22rem;margin:.15rem 0 .3rem">
+     ${Array.from({length:5},(_,i)=>`<div style="flex:1;aspect-ratio:1.3;border-radius:2px;
+       border:1px solid ${i===p.chosen?"var(--gold-bright)":"rgba(194,224,237,.18)"};
+       background:linear-gradient(160deg,rgba(120,150,170,.2),rgba(8,14,20,.9))"></div>`).join("")}</div>
+   <div class="sect">SCHEDULE</div>
+   <div class="ln"><span>Next slot</span><b class="a">${p.slot}</b></div>
+   <div class="ln"><span>Cadence</span><b>MON · THU 12PM</b></div>
+   <div class="ln"><span>On record</span><b>${d.postCount}</b></div>
+   <div class="ln"><span>Last posted</span><b>${d.lastPost||"—"}</b></div>
+   <div class="kpis"><div class="kpi"><div class="v gd">${p.slot}</div><div class="k">NEXT SLOT</div></div><div class="kpi"><div class="v">${d.postCount}</div><div class="k">ON RECORD</div></div></div>`}},
+
+ {id:"weather",name:"WEATHER",sub:"JOB SITE CONDITIONS",w:0,card:d=>`
+   <div style="display:flex;gap:.8rem;align-items:baseline">
+     <div class="big gold">${d.temp}°</div>
+     <div><div class="lbl" style="margin:0">${d.cond}</div>
+       <div class="delta ${d.verdict==="GO"?"up":"wa"}">${d.verdict}</div></div></div>
+   <canvas class="radarC" width="360" height="230" style="width:100%;margin:.5rem 0 .3rem;border:1px solid rgba(232,176,75,.14)"></canvas>
+   <div class="sect">NEXT FIVE</div>
+   ${d.days.map(x=>`<div class="ln"><span>${x.day}</span>
+     <b class="${x.v==="NO GO"?"r":x.v==="CAUTION"?"a":"g"}">${x.hi}/${x.lo} · ${x.pop}%</b></div>`).join("")}
+   <div class="sect">SITES</div>
+   ${(d.sites||[]).map(x=>`<div class="ln"><span>${x.n}</span><b class="${x.tone||""}">${x.v}</b></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v">${d.wind}</div><div class="k">MPH WIND</div></div><div class="kpi"><div class="v">${d.gust}</div><div class="k">MPH GUST</div></div><div class="kpi"><div class="v" style="color:var(--warning)">${d.sitesHit}</div><div class="k">SITES HIT</div></div></div>`},
+
+ {id:"intel",name:"INTEL",sub:"WORTH KNOWING",w:2,card:d=>`
+   ${d.intel.map(i=>`
+     <div class="ln"><span style="color:var(--ink)">${i.head}</span><b class="${i.tone||""}">${i.val||""}</b></div>
+     <div class="ln sub"><span>${i.note}</span></div>`).join("")}
+   <div class="kpis"><div class="kpi"><div class="v" style="color:var(--warning)">${d.intel.length}</div><div class="k">FLAGGED</div></div><div class="kpi"><div class="v">TODAY</div><div class="k">SCANNED</div></div></div>`}
+];
+
+/* ================= ticker and telemetry ================= */
+const TICK=[], TELEM=[];
+function stamp(){ const d=new Date();
+  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+
+/* one call feeds both - the ticker along the bottom and the rail on the right */
+function log(text, cls){
+  const item={ t:stamp(), x:String(text).slice(0,62), c:cls||"sys" };
+  TICK.unshift(item);   if(TICK.length>14) TICK.pop();
+  TELEM.unshift(item);  if(TELEM.length>12) TELEM.pop();
+  paintTicker(); paintTelem();
+}
+window.chiefLog = log;
+
+function paintTicker(){
+  const f=document.getElementById("feed"); if(!f) return;
+  f.innerHTML = TICK.map(i=>`<div class="tItem ${i.c}">
+    <span class="t">${i.t}</span><span class="d"></span><span class="x">${i.x}</span></div>`).join("");
+}
+function paintTelem(){
+  const el=document.getElementById("telemRail"); if(!el) return;
+  el.innerHTML = '<div class="th">TELEMETRY</div>' + TELEM.map(i=>
+    `<div class="row ${i.c}"><span class="x">${i.x}</span><span class="t">${i.t}</span></div>`).join("");
+}
+
+/* business events, not only Chief's own actions */
+let lastSeen={};
+async function watchBusiness(){
+  try{
+    const p = await j("/api/pipeline");
+    (p.due||[]).forEach(b=>{
+      const k="due:"+b.project;
+      if(b.days<=1 && lastSeen[k]!==b.days){
+        lastSeen[k]=b.days;
+        log(b.project+" — "+(b.days<0?"PAST DUE":"DUE TOMORROW"), b.days<0?"hot":"biz");
+      }
+    });
+  }catch(e){}
+  try{
+    const a = await j("/api/assembly/stale");
+    (a.expiring||[]).slice(0,2).forEach(x=>{
+      const k="noa:"+x.number;
+      if(!lastSeen[k]){ lastSeen[k]=1; log("Approval "+x.number+" expires "+(x.expires||""),"hot"); }
+    });
+  }catch(e){}
+  try{
+    const nb = await j("/api/bids/new");
+    const list = Array.isArray(nb)?nb:(nb.bids||[]);
+    list.forEach(b=>{
+      const k="bid:"+(b.key||b.project_name);
+      if(!lastSeen[k]){
+        lastSeen[k]=1;
+        const miss=(b.missing||[]).length;
+        log("BID REQUEST — "+(b.project_name||"untitled")+(miss?(" · missing "+miss):" · complete"),
+            miss?"biz":"ok");
+        try{ coreBurst(6); }catch(e){}
+      }
+    });
+  }catch(e){}
+  try{
+    const d = await j("/api/drafts/count");
+    if(d.count && lastSeen.drafts!==d.count){
+      lastSeen.drafts=d.count;
+      log(d.count+" draft"+(d.count===1?"":"s")+" waiting in Outlook","biz");
+    }
+  }catch(e){}
+  try{
+    const o = await j("/api/overnight");
+    if(o.count && lastSeen.ov!==o.count){
+      lastSeen.ov=o.count;
+      log(o.count+" new opportunit"+(o.count===1?"y":"ies")+" overnight","biz");
+    }
+  }catch(e){}
+}
+
+/* ================= carousel with continuous scroll ================= */
+const arc=document.getElementById("arc");
+let cards=[], sel=0, order=MODULES.map((_,i)=>i), pos=0, vel=0, dragging=false;
+let selMi=5, lastSel=-1;      // which module is at the front of its own side
+
+/* Click handling is delegated from the document. Overlays, masks and stacking
+   contexts cannot intercept it this way. */
+document.addEventListener("click",e=>{
+  if(Math.abs(vel)>.05) return;
+  if(state===S.DIVE||state===S.BRIEFING) return;
+  let el = e.target.closest && e.target.closest(".card");
+  if(!el){
+    /* A 3D-transformed card does not always win the hit test, so fall back to
+       geometry: whichever panel the click actually landed inside. */
+    const x=e.clientX, y=e.clientY;
+    let best=null, bestD=Infinity;
+    cards.forEach(c=>{
+      const b=c.getBoundingClientRect();
+      if(x>=b.left && x<=b.right && y>=b.top && y<=b.bottom){
+        const d=Math.abs(x-(b.left+b.width/2));
+        if(d<bestD){ bestD=d; best=c; }
+      }
+    });
+    el=best;
+  }
+  if(!el) return;
+  const mi=cards.indexOf(el); if(mi<0) return;
+  if(mi===selMi){ dive(MODULES[mi].id); return; }
+  bringForward(mi);
+},true);
+
+function build(){
+  arc.innerHTML="";
+  cards=MODULES.map(m=>{
+    const el=document.createElement("div");
+    el.className="card"; el.dataset.id=m.id;
+    el.innerHTML=`<div class="ch"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${ICON[m.id]}</svg>
+      <span class="t">${m.name}</span></div><div class="cs">${m.sub}</div><div class="cbody"></div>`;
+
+    arc.appendChild(el); return el;
+  });
+}
+
+/* Six modules belong to the left, six to the right, permanently. Rotation
+   happens inside a side only - nothing ever crosses the core. */
+const HALF = Math.ceil(MODULES.length/2);
+let frontL = HALF-1, frontR = 0;      // which module of each side is forward
+
+function layout(){
+  const n=order.length, W=innerWidth||1280;
+  const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||14;
+  const cardW=12.1*rem;
+  const gap=Math.max(cardW*1.15, W*0.20);
+  const room=(W-gap)/2 - rem*0.6;
+  const stepX=room/HALF;
+  const half=cardW/2, limit=W/2-half*0.42;
+
+  order.forEach((mi,idx)=>{
+    const el=cards[mi];
+    const left = idx < HALF;
+    const grp  = left ? idx : idx-HALF;             // 0..HALF-1 within its side
+    const front= left ? frontL : frontR;
+    /* distance round that side's own ring from whichever is forward */
+    const k = ((grp - front) % HALF + HALF) % HALF;
+    const dir = left ? -1 : 1;
+    let x = dir*(gap/2 + stepX*(k+0.5));
+    x = Math.max(-limit, Math.min(limit, x));
+    const ang = -dir*(6 + k*3.4);
+    let z = -(k*k*1.4 + k*7);
+    let scale = 1 - k*0.019;
+    let bright = Math.max(.62, 1 - k*.055);
+    const isFront = (k===0) && (mi===selMi);
+    z     += isFront*70;
+    scale += isFront*0.085;
+    bright = Math.min(1.2, bright + isFront*0.34);
+    el.style.transform=`translate3d(${x}px,0,${z}px) rotateY(${ang}deg) scale(${scale})`;
+    // opacity rather than a filter - a filter on each panel is a separate GPU
+    // layer, and twelve of them will take the compositor down
+    el.style.opacity=String(Math.max(.42, Math.min(1, bright)));
+    el.style.filter="";
+    el.style.pointerEvents="auto";
+    el.style.zIndex=String(40+(HALF-k)+(isFront?30:0));
+    el.classList.toggle("rt", !left);
+    el.classList.toggle("sel", isFront);
+  });
+  if(selMi!==lastSel){ lastSel=selMi; sel=order.indexOf(selMi); rail(); }
+}
+
+/* keep the arc correct when the window changes size */
+addEventListener("resize",()=>{ try{ layout(); }catch(e){} });
+
+/* momentum scrolling - wheel, drag, or arrow keys */
+let raf=null;
+function spring(){
+  const target=dragging?pos:Math.round(pos);
+  if(!dragging){
+    vel += (target-pos)*.18;
+    vel *= .72;
+    pos += vel;
+    if(Math.abs(target-pos)<.002 && Math.abs(vel)<.002){ pos=target; vel=0; }
+  }
+  // the ring wraps; no clamping
+  layout();
+  raf=(Math.abs(vel)>.0008||dragging||Math.abs(Math.round(pos)-pos)>.001)
+      ? requestAnimationFrame(spring) : null;
+}
+function kick(){ if(!raf) raf=requestAnimationFrame(spring); }
+function glide(p){
+  const n=order.length;
+  bringForward(order[((p%n)+n)%n]);
+}
+
+/* Bring a module to the front of its own side. Sides never mix. */
+function bringForward(mi){
+  const idx=order.indexOf(mi); if(idx<0) return;
+  if(idx < HALF) frontL = idx; else frontR = idx-HALF;
+  selMi = mi;
+  layout(); tick();
+}
+/* Arrow keys walk along the whole ring, but a module still only ever moves
+   within its own side. */
+function step(dir){
+  const n=order.length;
+  const cur=order.indexOf(selMi);
+  bringForward(order[((cur+dir)%n+n)%n]);
+}
+function goToId(id){
+  try{ if(state===S.BRIEFING) hideBrief(); }catch(e){} const mi=MODULES.findIndex(m=>m.id===id); if(mi<0) return false;
+  bringForward(mi); return true; }
+
+let wheelAcc=0;
+addEventListener("wheel",e=>{
+  if(state===S.DIVE||state===S.BRIEFING) return;
+  e.preventDefault();
+  const dx = Math.abs(e.deltaX)>Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  wheelAcc += dx;
+  if(Math.abs(wheelAcc) < 90) return;
+  const dir = wheelAcc>0 ? 1 : -1; wheelAcc = 0;
+  // rotate whichever side the pointer is on
+  const onRight = e.clientX > innerWidth/2;
+  if(onRight){ frontR = ((frontR+dir)%HALF+HALF)%HALF; selMi = order[HALF+frontR]; }
+  else       { frontL = ((frontL+dir)%HALF+HALF)%HALF; selMi = order[frontL]; }
+  layout(); tick(); poke();
+},{passive:false});
+
+let dragX=0, dragPos=0;
+arc.addEventListener("pointerdown",e=>{ dragging=true; dragX=e.clientX; dragPos=pos;
+  arc.setPointerCapture(e.pointerId); kick(); });
+arc.addEventListener("pointermove",e=>{ if(!dragging) return;
+  pos = dragPos - (e.clientX-dragX)/(innerWidth*.075); layout(); });
+addEventListener("pointerup",()=>{ if(!dragging) return; dragging=false; kick(); poke(); });
+
+function rail(){
+  const r=document.getElementById("railDots"); if(!r) return;
+  r.innerHTML=order.map((_,i)=>`<i class="${i===sel?"on":""}" data-i="${i}"></i>`).join("");
+  [...r.children].forEach(el=>el.onclick=()=>glide(+el.dataset.i));
+  document.getElementById("railName").textContent=MODULES[order[sel]].name;
+}
+
+function fill(mi){
+  const m=MODULES[mi], el=cards[mi]; if(!m||!el) return;
+  const b=el.querySelector(".cbody");
+  b.innerHTML=m.card(DATA);
+  b.querySelectorAll("[data-count]").forEach(countUp);
+  requestAnimationFrame(()=>{
+    b.querySelectorAll(".spark").forEach(s=>{
+      const v=(s.dataset.spark||"").split(",").map(Number), mx=Math.max(...v,1);
+      s.innerHTML=v.map(()=>"<i></i>").join("");
+      [...s.children].forEach((x,i)=>setTimeout(()=>x.style.height=(v[i]/mx*100)+"%",i*50));
+    });
+    b.querySelectorAll(".bar i").forEach((x,i)=>setTimeout(()=>x.style.width=(x.dataset.w||0)+"%",100+i*60));
+    const rc=b.querySelector(".radarC"); if(rc) radar(rc);
+    b.querySelectorAll(".fbar").forEach((f,i)=>
+      setTimeout(()=>f.style.width=Math.max(28,f.dataset.w)+"%", 140+i*70));
+    b.querySelectorAll(".trend").forEach(trend);
+    try{ drawWires(); }catch(e){}
+  });
+}
+function fillAll(){ order.forEach(fill); }
+
+/* a thin line against a dashed target - nothing else looks like it */
+function trend(cv){
+  if(!cv || !cv.getContext) return;
+  const g=cv.getContext("2d"), W=cv.width, H=cv.height;
+  if(!g || !W || !H) return;
+  const v=(cv.dataset.series||"").split(",").map(Number).filter(x=>!isNaN(x));
+  if(v.length<2) return;
+  const tg=Number(cv.dataset.target)||0;
+  const mx=Math.max(...v,tg)*1.12, pad=6;
+  const X=i=>pad+i*(W-pad*2)/(v.length-1);
+  const Y=n=>H-pad-(n/mx)*(H-pad*2);
+  let k=0;
+  (function step(){
+    k=Math.min(1,k+.035);
+    g.clearRect(0,0,W,H);
+    // grid
+    g.strokeStyle="rgba(164,193,207,.07)"; g.lineWidth=1;
+    for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(0,H*i/4); g.lineTo(W,H*i/4); g.stroke(); }
+    // target
+    if(tg){
+      g.setLineDash([4,4]); g.strokeStyle="rgba(216,236,247,.34)"; g.lineWidth=1;
+      g.beginPath(); g.moveTo(0,Y(tg)); g.lineTo(W,Y(tg)); g.stroke(); g.setLineDash([]);
+      try{ g.font="8px Rajdhani, sans-serif"; g.fillStyle="rgba(216,236,247,.4)";
+        g.fillText("TARGET", W-40, Y(tg)-4); }catch(e){}
+    }
+    const n=Math.max(2,Math.round(v.length*k));
+    // area
+    const grd=g.createLinearGradient(0,pad,0,H);
+    grd.addColorStop(0,"rgba(220,174,79,.22)"); grd.addColorStop(1,"rgba(220,174,79,0)");
+    g.beginPath(); g.moveTo(X(0),H-pad);
+    for(let i=0;i<n;i++) g.lineTo(X(i),Y(v[i]));
+    g.lineTo(X(n-1),H-pad); g.closePath(); g.fillStyle=grd; g.fill();
+    // line
+    g.beginPath();
+    for(let i=0;i<n;i++) i?g.lineTo(X(i),Y(v[i])):g.moveTo(X(i),Y(v[i]));
+    g.strokeStyle="#f1c76b"; g.lineWidth=1.6; g.stroke();
+    // head
+    g.fillStyle="#ffd67a";
+    g.beginPath(); g.arc(X(n-1),Y(v[n-1]),2.4,0,6.28); g.fill();
+    if(k<1) requestAnimationFrame(step);
+  })();
+}
+
+function countUp(node){
+  const target=Number(node.dataset.count)||0, m=node.dataset.money==="1";
+  const t0=performance.now(), dur=850;
+  (function stepC(t){
+    const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3);
+    node.textContent = m ? money(target*e) : Math.round(target*e).toLocaleString();
+    if(k<1) requestAnimationFrame(stepC);
+  })(t0);
+}
+function tick(){
+  try{
+    const A=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());
+    if(A.state==="suspended") return;
+    const o=A.createOscillator(), g=A.createGain();
+    o.type="sine"; o.frequency.value=920;
+    g.gain.setValueAtTime(.0001,A.currentTime);
+    g.gain.exponentialRampToValueAtTime(.016,A.currentTime+.006);
+    g.gain.exponentialRampToValueAtTime(.0001,A.currentTime+.1);
+    o.connect(g).connect(A.destination); o.start(); o.stop(A.currentTime+.11);
+  }catch(e){}
+}
+
+/* ================= weather radar over Florida ================= */
+/* Peninsula traced from the real coastline, normalised 0-1 on a
+   lon 87.6W–79.8W by lat 31.0N–24.5N box. */
+const FL = [
+ [0.000,0.075],[0.075,0.062],[0.140,0.055],[0.205,0.052],[0.268,0.050],[0.330,0.048],
+ [0.395,0.046],[0.452,0.045],[0.500,0.048],[0.545,0.062],[0.575,0.090],[0.600,0.128],
+ [0.612,0.168],[0.618,0.205],[0.628,0.240],[0.640,0.272],[0.652,0.300],[0.660,0.330],
+ [0.668,0.365],[0.678,0.400],[0.690,0.438],[0.702,0.478],[0.712,0.520],[0.722,0.560],
+ [0.734,0.600],[0.748,0.638],[0.762,0.672],[0.775,0.706],[0.788,0.740],[0.800,0.772],
+ [0.812,0.800],[0.826,0.828],[0.840,0.852],[0.855,0.872],[0.868,0.890],[0.878,0.910],
+ [0.884,0.932],[0.878,0.952],[0.860,0.962],[0.836,0.958],[0.812,0.946],[0.790,0.930],
+ [0.770,0.908],[0.752,0.882],[0.736,0.852],[0.720,0.818],[0.704,0.782],[0.688,0.744],
+ [0.672,0.706],[0.656,0.668],[0.640,0.630],[0.622,0.596],[0.600,0.568],[0.574,0.548],
+ [0.545,0.536],[0.512,0.532],[0.478,0.534],[0.446,0.540],[0.416,0.548],[0.388,0.552],
+ [0.360,0.548],[0.336,0.536],[0.318,0.516],[0.304,0.492],[0.292,0.464],[0.278,0.436],
+ [0.260,0.412],[0.238,0.392],[0.212,0.376],[0.182,0.362],[0.150,0.348],[0.118,0.330],
+ [0.088,0.306],[0.062,0.276],[0.042,0.242],[0.028,0.206],[0.018,0.168],[0.010,0.128],
+ [0.004,0.098]
+];
+const KEYS=[[0.876,0.960],[0.856,0.972],[0.832,0.980],[0.806,0.986],[0.780,0.990]];
+const LAKE=[[0.700,0.640],[0.726,0.650],[0.738,0.672],[0.732,0.696],[0.710,0.706],
+            [0.688,0.698],[0.678,0.676],[0.684,0.652]];
+
+const CELLS=Array.from({length:18},()=>({
+  x:0.05+Math.random()*0.85, y:0.15+Math.random()*0.75,
+  r:0.045+Math.random()*0.10, i:0.35+Math.random()*0.65,
+  vx:0.00016+Math.random()*0.00034, vy:(Math.random()-0.5)*0.00013 }));
+const radarLoops=new WeakMap();
+let radarRunning=0;
+
+function radar(cv){
+  if(!cv || radarLoops.get(cv)) return;
+  // one radar at a time; a second animating canvas over a full-screen panel is
+  // more than some GPUs will carry
+  if(radarRunning>0) return;
+  const g=cv.getContext && cv.getContext("2d");
+  const W=cv.width, H=cv.height;
+  if(!g || !W || !H) return;
+  let a=0;
+  const path=(pts,close)=>{ g.beginPath();
+    pts.forEach((p,i)=> i? g.lineTo(p[0]*W,p[1]*H) : g.moveTo(p[0]*W,p[1]*H));
+    if(close) g.closePath(); };
+  function draw(){
+    if(!cv.isConnected || window.PAUSED){ radarLoops.delete(cv); radarRunning=Math.max(0,radarRunning-1); return; }
+    g.clearRect(0,0,W,H);
+    g.fillStyle="rgba(4,9,13,.95)"; g.fillRect(0,0,W,H);
+    // lat/lon graticule
+    g.strokeStyle="rgba(181,214,230,.055)"; g.lineWidth=1;
+    for(let i=1;i<7;i++){ g.beginPath(); g.moveTo(W*i/7,0); g.lineTo(W*i/7,H); g.stroke(); }
+    for(let i=1;i<5;i++){ g.beginPath(); g.moveTo(0,H*i/5); g.lineTo(W,H*i/5); g.stroke(); }
+
+    // land
+    path(FL,true);
+    g.fillStyle="rgba(24,42,54,.72)"; g.fill();
+    g.strokeStyle="rgba(181,214,230,.5)"; g.lineWidth=1.2; g.stroke();
+    path(KEYS,false);
+    g.strokeStyle="rgba(181,214,230,.42)"; g.lineWidth=1.4; g.stroke();
+    path(LAKE,true);
+    g.fillStyle="rgba(10,22,32,.9)"; g.fill();
+    g.strokeStyle="rgba(181,214,230,.28)"; g.lineWidth=.9; g.stroke();
+
+    // precipitation, clipped to nothing - weather sits over land and sea alike
+    CELLS.forEach(c=>{
+      c.x+=c.vx; c.y+=c.vy;
+      if(c.x-c.r>1.08){ c.x=-0.12; c.y=0.15+Math.random()*0.75; }
+      const cx=c.x*W, cy=c.y*H, rr=c.r*Math.min(W,H*1.6);
+      const gr=g.createRadialGradient(cx,cy,0,cx,cy,rr);
+      const i=c.i;
+      gr.addColorStop(0,   `rgba(239,85,85,${.62*i})`);
+      gr.addColorStop(.22, `rgba(245,166,35,${.55*i})`);
+      gr.addColorStop(.48, `rgba(229,214,60,${.42*i})`);
+      gr.addColorStop(.74, `rgba(67,217,120,${.32*i})`);
+      gr.addColorStop(1,   "rgba(67,217,120,0)");
+      g.fillStyle=gr; g.beginPath(); g.arc(cx,cy,rr,0,6.28); g.fill();
+    });
+
+    // cities
+    [[0.60,0.30,"TAMPA"],[0.86,0.90,"MIAMI"],[0.72,0.44,"ORLANDO"]].forEach(([x,y,n],i)=>{
+      const px=x*W, py=y*H;
+      g.fillStyle="rgba(216,236,247,.55)";
+      g.beginPath(); g.arc(px,py,1.6,0,6.28); g.fill();
+      if(W>300){ try{ g.font="8px Rajdhani, sans-serif"; g.fillStyle="rgba(216,236,247,.4)";
+        g.fillText(n,px+4,py+3); }catch(e){} }
+    });
+
+    // Atlantic job sites
+    [[0.845,0.905],[0.862,0.878]].forEach(([x,y],i)=>{
+      const px=x*W, py=y*H, p=.5+.5*Math.sin(a*2+i*2.1);
+      g.strokeStyle=`rgba(255,214,122,${.6+p*.4})`; g.lineWidth=1.3;
+      g.beginPath(); g.arc(px,py,4,0,6.28); g.stroke();
+      g.beginPath(); g.moveTo(px-7,py); g.lineTo(px+7,py);
+      g.moveTo(px,py-7); g.lineTo(px,py+7); g.stroke();
+      g.strokeStyle=`rgba(255,214,122,${.3*p})`;
+      g.beginPath(); g.arc(px,py,9+p*8,0,6.28); g.stroke();
+    });
+
+    // sweep from Miami
+    a+=.011;
+    g.save(); g.translate(W*0.86,H*0.9); g.rotate(a);
+    const lg=g.createLinearGradient(0,0,W*0.55,0);
+    lg.addColorStop(0,"rgba(216,236,247,.16)"); lg.addColorStop(1,"rgba(216,236,247,0)");
+    g.fillStyle=lg; g.beginPath(); g.moveTo(0,0); g.arc(0,0,W*0.55,-.3,0); g.closePath(); g.fill();
+    g.restore();
+    g.strokeStyle="rgba(216,236,247,.10)"; g.lineWidth=1;
+    [0.18,0.34,0.5].forEach(r=>{ g.beginPath(); g.arc(W*0.86,H*0.9,W*r,0,6.28); g.stroke(); });
+
+    if(!window.PAUSED) requestAnimationFrame(draw);
+  }
+  radarLoops.set(cv,true); radarRunning++;
+  try{ draw(); }catch(e){ console.error("[chief] radar:",e); radarLoops.delete(cv); radarRunning--; }
+}
+
+/* ================= deep dive ================= */
+const DIVE={
+ sales:d=>{
+  const g=d.sales; if(!g) return `<div class="dgrid"><div class="full"><div class="sect">SALES DATA NOT AVAILABLE</div><div class="ln"><span>salesgoals.js is not answering — check the server window.</span></div></div></div>`;
+  const q=g.quarter, fq=d.goalQ, goal=d.goalQValue, sold=d.goalSold, pct=d.goalPct;
+  const pace=g.pace||{}, behind=d.goalIsCurrent && goal ? Math.round(sold-pace.quarterExpected) : 0;
+  const maxQ=Math.max(1,...g.byQuarter.map(x=>Math.max(x.sold,x.goal)));
+  const maxM=Math.max(1,...g.byMonth.map(x=>Math.max(x.sold,x.goal)));
+  const W=1200,H=220,pad=40;
+  const qBars=g.byQuarter.map((x,i)=>{const bw=W/4, x0=i*bw+pad; const hs=Math.round(x.sold/maxQ*(H-60)), hg=Math.round(x.goal/maxQ*(H-60));
+    return `<rect x="${x0+bw*0.18}" y="${H-30-hg}" width="${bw*0.28}" height="${hg}" fill="rgba(242,191,86,.18)" stroke="rgba(242,191,86,.5)"/>
+      <rect x="${x0+bw*0.50}" y="${H-30-hs}" width="${bw*0.28}" height="${hs}" fill="${x.current?"var(--gold)":x.sold>=x.goal&&x.goal?"var(--grn)":"#7fb2c9"}"/>
+      <text x="${x0+bw*0.48}" y="${H-10}" text-anchor="middle" fill="${x.current?"var(--gold-bright)":"#89979f"}" font-size="14" letter-spacing="2">${x.q}${x.current?" · NOW":""}</text>
+      <text x="${x0+bw*0.32}" y="${H-36-hg}" text-anchor="middle" fill="#89979f" font-size="12">${x.goal?money(x.goal):""}</text>
+      <text x="${x0+bw*0.64}" y="${H-36-hs}" text-anchor="middle" fill="#fff" font-size="13">${x.sold?money(x.sold):""}</text>`;}).join("");
+  const mBars=g.byMonth.map((x,i)=>{const bw=W/12, x0=i*bw+pad; const hs=Math.round(x.sold/maxM*(H-60)), hg=Math.round(x.goal/maxM*(H-60));
+    return `${x.goal?`<rect x="${x0+bw*0.15}" y="${H-30-hg}" width="${bw*0.7}" height="${hg}" fill="none" stroke="rgba(242,191,86,.35)" stroke-dasharray="3 3"/>`:""}
+      <rect x="${x0+bw*0.25}" y="${H-30-hs}" width="${bw*0.5}" height="${hs}" fill="${x.future?"rgba(127,178,201,.25)":x.sold>=x.goal&&x.goal?"var(--grn)":"#7fb2c9"}"/>
+      <text x="${x0+bw*0.5}" y="${H-10}" text-anchor="middle" fill="${i===new Date().getMonth()?"var(--gold-bright)":"#89979f"}" font-size="12" letter-spacing="1">${x.m}</text>
+      ${x.sold?`<text x="${x0+bw*0.5}" y="${H-36-hs}" text-anchor="middle" fill="#fff" font-size="11">${money(x.sold)}</text>`:""}`;}).join("");
+  return `<div class="dgrid">
+   <div class="dcard" style="grid-column:span 2"><div class="lbl">Q${fq} SOLD GOAL${d.goalIsCurrent?"":" · STARTS "+["","JAN","APR","JUL","OCT"][fq]+" 1"}</div>
+     <div style="display:flex;align-items:baseline;gap:1rem"><div class="big g">${money(sold)}</div><div class="big sm" style="color:var(--t3)">of ${money(goal)}</div><div class="big sm ${pct>=100?"g":pct>=50?"":"a"}" style="margin-left:auto">${pct}%</div></div>
+     <div class="bar" style="height:.7rem;margin-top:.6rem"><i data-w="${pct}" class="${pct>=50?"":"a"}"></i></div>
+     <div class="delta">${d.goalIsCurrent?(pace.quarterDaysLeft+" DAYS LEFT · "+(behind>=0?"AHEAD OF PACE BY "+money(behind):"BEHIND PACE BY "+money(-behind))):"CURRENT QUARTER Q"+q+" SOLD "+money(g.sold.quarter)+" · NO GOAL SET"}</div></div>
+   <div class="dcard"><div class="lbl">SOLD THIS WEEK</div><div class="big sm">${money(g.sold.week)}</div><div class="delta">TARGET ${money(g.goals.week||d.goalQValue/13)} · ${g.sold.weekCount} JOB${g.sold.weekCount===1?"":"S"}</div></div>
+   <div class="dcard"><div class="lbl">SOLD THIS MONTH</div><div class="big sm">${money(g.sold.month)}</div><div class="delta">TARGET ${money(g.goals.month||d.goalQValue/3)} · ${g.sold.monthCount} JOB${g.sold.monthCount===1?"":"S"}</div></div>
+   <div class="full"><div class="sect">SOLD BY QUARTER · ${g.year} <span style="color:var(--t3)">— OUTLINED BAR IS THE GOAL</span></div>
+     <svg viewBox="0 0 ${W+pad*2} ${H}" style="width:100%;height:14rem;display:block">${qBars}</svg></div>
+   <div class="full"><div class="sect">SOLD BY MONTH · ${g.year}</div>
+     <svg viewBox="0 0 ${W+pad*2} ${H}" style="width:100%;height:12rem;display:block">${mBars}</svg></div>
+   <div class="full" style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:-.4rem">
+     <button class="esc" onclick="openInExcel('crm')">OPEN CRM SHEET IN EXCEL</button></div>
+   <div class="dcard tile-btn" onclick="toggleList('sold')"><div class="lbl">SOLD YEAR TO DATE <span style="color:var(--gold)">· CLICK FOR LIST</span></div><div class="big sm g">${money(g.sold.ytd)}</div><div class="delta">${g.sold.ytdCount} JOBS${g.goals.year?" · GOAL "+money(g.goals.year):""} · CRM ${g.sources.crm} · DATAFORMA ${g.sources.dataforma} · LOG ${g.sources.log||0}</div></div>
+   <div class="dcard tile-btn" onclick="toggleList('open')"><div class="lbl">OPEN PIPELINE <span style="color:var(--gold)">· CLICK FOR LIST</span></div><div class="big sm">${money(g.openValue)}</div><div class="delta">${g.openCount} OPEN · ${money(g.weighted)} WEIGHTED</div></div>
+   <div class="dcard tile-btn" onclick="toggleList('verbal')"><div class="lbl">VERBAL · UNPAPERED <span style="color:var(--gold)">· CLICK FOR LIST</span></div><div class="big sm" style="color:var(--amb)">${money(g.verbalValue)}</div><div class="delta">${(g.verbalAll||[]).length} ROWS</div></div>
+   <div class="dcard"><div class="lbl">HIT RATE</div><div class="big sm">${g.hitRate!=null?g.hitRate+"%":"—"}</div><div class="delta">${g.wonLost.won} SOLD · ${g.wonLost.lost} DECLINED</div></div>
+   <div class="full list-panel" id="list-sold" style="display:none"><div class="sect">EVERY JOB SOLD · ${g.year} · ${(g.soldAll||[]).length}</div>
+     <input class="list-search" placeholder="Search job, customer, rep…" oninput="filterList('list-sold',this.value)">
+     ${(g.soldAll||[]).map(x=>`<div class="ln"><span>${esc(x.property)} <span style="color:var(--t3)">· ${esc(x.company||"")} · ${esc(x.rep)} · ${esc(x.source)}${x.basis?" ("+esc(x.basis)+")":""}</span></span><b class="g">${money(x.value)} · ${fmtDay(x.date)}</b></div>`).join("")}</div>
+   <div class="full list-panel" id="list-open" style="display:none"><div class="sect">EVERY OPEN ROW · ${(g.openAll||[]).length}</div>
+     <input class="list-search" placeholder="Search job, customer, rep, stage, notes…" oninput="filterList('list-open',this.value)">
+     ${(g.openAll||[]).map(x=>`<div class="ln"><span>${esc(x.property)} <span style="color:var(--t3)">· ${esc(x.company||"")} · ${esc(x.rep)} · ${esc(x.stage)}</span></span><b class="${x.daysQuiet>14?"a":""}">${x.value?money(x.value):"NO PRICE"}${x.daysQuiet!=null?" · "+x.daysQuiet+"d quiet":""}</b></div>
+       <div class="ln sub"><span>${[x.nextStep?"NEXT: "+esc(x.nextStep)+(x.nextStepDue?" by "+fmtDay(x.nextStepDue):""):"",x.expectedClose?"CLOSE "+fmtDay(x.expectedClose):"",x.latestUpdate?esc(x.latestUpdate):"",x.notes?esc(x.notes):""].filter(Boolean).join(" · ")||"—"}</span></div>`).join("")}</div>
+   <div class="full list-panel" id="list-verbal" style="display:none"><div class="sect">VERBAL YES · ${(g.verbalAll||[]).length}</div>
+     ${(g.verbalAll||[]).map(x=>`<div class="ln"><span>${esc(x.property)} <span style="color:var(--t3)">· ${esc(x.company||"")} · ${esc(x.rep)}</span></span><b class="${x.daysQuiet>14?"a":""}">${money(x.value)}${x.daysQuiet!=null?" · "+x.daysQuiet+"d quiet":""}</b></div>
+       <div class="ln sub"><span>${[x.nextStep?"NEXT: "+esc(x.nextStep):"",x.latestUpdate?esc(x.latestUpdate):"",x.notes?esc(x.notes):""].filter(Boolean).join(" · ")||"—"}</span></div>`).join("")||'<div class="ln"><span>No rows in Verbal Yes</span></div>'}</div>
+   <div class="half"><div class="sect">OPEN BY STAGE</div>
+     ${(d.stages||[]).map(x=>`<div class="ln"><span>${esc(x.k)} <span style="color:var(--t3)">· ${x.n}</span></span><b>${x.v}</b></div><div class="bar"><i data-w="${x.pct}"></i></div>`).join("")}
+     <div class="sect">VERBAL YES — GET IT SIGNED</div>
+     ${(g.verbal||[]).map(x=>`<div class="ln"><span>${esc(x.property)} <span style="color:var(--t3)">· ${esc(x.rep)}</span></span><b class="${x.daysQuiet>14?"a":""}">${money(x.value)}${x.daysQuiet>14?" · "+x.daysQuiet+"d quiet":""}</b></div>`).join("")||'<div class="ln"><span>None</span></div>'}</div>
+   <div class="half"><div class="sect">BY REP — OPEN · SOLD Q${q} · SOLD YTD</div>
+     ${(d.byRep||[]).map(x=>`<div class="ln"><span>${esc(x.k)}</span><b>${x.v} <span style="color:var(--t3)">·</span> <span class="g">${money(x.soldQ||0)}</span> <span style="color:var(--t3)">·</span> ${money(x.sold||0)}</b></div><div class="bar"><i data-w="${x.pct}"></i></div>`).join("")}
+     <div class="sect">LARGEST OPEN</div>
+     ${(g.largest||[]).slice(0,8).map(x=>`<div class="ln"><span>${esc(x.property)} <span style="color:var(--t3)">· ${esc(x.rep)} · ${esc(x.stage)}</span></span><b class="${x.daysQuiet>14?"a":""}">${money(x.value)}</b></div>`).join("")}</div>
+   <div class="full"><div class="sect">RECENT WINS</div>
+     ${(g.recentWins||[]).map(x=>`<div class="ln"><span>${esc(x.property)} <span style="color:var(--t3)">· ${esc(x.company)} · ${esc(x.rep)}</span></span><b class="g">${money(x.value)} · ${fmtDay(x.date)}</b></div>`).join("")||'<div class="ln"><span>No Won rows this year</span></div>'}
+     <div class="ln sub"><span>${esc(g.soldDateNote)}</span></div></div>
+  </div>`},
+ bids:d=>`
+  <div class="dgrid">
+   <div class="dcard"><div class="lbl">BIDS OUT · LOG</div><div class="big" data-count="${d.bidCount}">0</div></div>
+   <div class="dcard"><div class="lbl">VALUE OUT · LOG</div><div class="big g" data-count="${d.bidValue}" data-money="1">$0</div></div>
+   <div class="dcard"><div class="lbl">DUE THIS WEEK</div><div class="big" style="color:var(--amb)">${d.dueWeek}</div></div>
+   <div class="dcard"><div class="lbl">PAST DUE</div><div class="big" style="color:var(--red)">${d.pastDue}</div></div>
+   <div class="full" style="display:flex;gap:.8rem;justify-content:flex-end;margin-top:-.4rem"><button class="esc" onclick="openInExcel('catalog')">OPEN PRICING CATALOG</button><button class="esc" onclick="openInExcel('log')">OPEN ESTIMATING LOG IN EXCEL</button></div>
+   ${d.estimate?`<div class="full" style="border:1px solid rgba(242,191,86,.45);border-radius:6px;padding:1rem 1.2rem;background:rgba(242,191,86,.04)">
+     <div class="sect" style="margin-top:0;color:var(--gold-bright)">OPEN ESTIMATE — ${esc(d.estimate.name)} <span style="color:var(--t3)">· say "set the labor rate to …", "read the tapered tab", "close the estimate"</span></div>
+     ${estView(d)}</div>`:""}
+   ${(d.dfsync&&d.dfsync.rows&&d.dfsync.rows.length)?`<div class="full"><div class="sect" style="color:var(--gold-bright)">DATAFORMA REQUESTS NOT IN THE LOG OR CRM — ${d.dfsync.rows.length} · CHIEF WILL NOT ADD THESE UNTIL YOU APPROVE</div>
+     ${d.dfsync.rows.map(r=>`<div class="ln"><span>${esc(r.name)} <span style="color:var(--t3)">· ${esc(r.customer||"")} · ${esc(r.status)}</span></span>
+        <b><span class="a">${esc(r.action)}</span> &nbsp;<button class="esc" style="padding:.25rem .7rem;font-size:.7rem" onclick="dfsyncApply([${r.id}])">ADD</button> <button class="esc" style="padding:.25rem .7rem;font-size:.7rem;color:var(--t3);border-color:rgba(255,255,255,.15)" onclick="dfsyncSkip([${r.id}])">SKIP</button></b></div>`).join("")}
+     ${(d.dfsync.stale||[]).length?`<div class="sect" style="color:var(--t3)">STALE IN DATAFORMA — ${d.dfsync.stale.length} · ${esc(d.dfsync.staleNote||"")}</div>
+     ${d.dfsync.stale.map(r=>`<div class="ln"><span>${esc(r.name)} <span style="color:var(--t3)">· ${esc(r.customer||"")} · ${esc(r.status)}</span></span><b class="a">${r.days}d${r.amount?" · "+money(r.amount):""}</b></div>`).join("")}`:""}
+     <div class="ln sub"><span><button class="esc" style="padding:.3rem .9rem;font-size:.72rem" onclick="dfsyncApply('all')">ADD ALL ${d.dfsync.rows.length}</button> &nbsp; <button class="esc" style="padding:.3rem .9rem;font-size:.72rem;color:var(--t3);border-color:rgba(255,255,255,.15)" onclick="fetch('/api/dfsync/preview').then(()=>refreshNow())">RE-CHECK NOW</button></span></div></div>`:""}
+   <div class="half"><div class="sect">ESTIMATING LOG — DEADLINES</div>
+     ${(d.bids||[]).map(b=>`<div class="ln"><span>${esc(b.name)}${b.client?` <span style="color:var(--t3)">· ${esc(b.client)}</span>`:""}${jobBtns(b.name)}</span>
+       <b class="${b.urgent?"r":b.soon?"a":""}">${b.due} · ${b.value}</b></div>`).join("")||'<div class="ln"><span>No open deadlines in the log</span></div>'}
+     <div class="sect">ESTIMATING LOG — ALL OUT</div>
+     ${(d.logBids||[]).map(b=>`<div class="ln"><span>${esc(b.name)}${jobBtns(b.name)}</span><b>${b.value?money(b.value):esc(b.stage)}</b></div>`).join("")}</div>
+   <div class="half"><div class="sect">DATAFORMA — REROOF REQUESTS · ${(d.dfBids||[]).length}</div>
+     ${(d.dfBids||[]).map(b=>`<div class="ln"><span>${esc(b.name)}${b.assignedTo?` <span style="color:var(--t3)">· ${esc(b.assignedTo)}</span>`:""}</span>
+       <b class="${(d.dfBidsUnlogged||[]).includes(b)?"a":""}">${b.amount?money(b.amount):esc(b.status)}${(d.dfBidsUnlogged||[]).includes(b)?" · NOT IN LOG":""}</b></div>
+      <div class="ln sub"><span>${esc((b.description||"").replace(/\s+/g," ").slice(0,110))}</span></div>`).join("")||'<div class="ln"><span>Dataforma not connected</span></div>'}</div>
+   ${(d.newBids||[]).length?`<div class="full"><div class="sect">CAME IN BY EMAIL — ${d.newBids.length}</div>
+     ${d.newBids.map(b=>`<div class="ln"><span>${esc(b.project_name||"Untitled")}</span><b class="${(b.missing||[]).length?"a":"g"}">${(b.missing||[]).length?"NEEDS INFO":"READY"}</b></div>`).join("")}</div>`:""}
+  </div>`,
+ production:d=>{
+  const S=d.dfSchedule||[], W=d.logWon||[];
+  const row=j=>`<div class="ln"><span>${esc(j.name)}${j.assignedTo?` <span style="color:var(--t3)">· ${esc(j.assignedTo)}</span>`:""}</span>
+      <b class="${/PROGRESS/i.test(j.status)?"g":j.when&&j.when<new Date().toISOString().slice(0,10)?"a":""}">${j.when?fmtDay(j.when):"NO DATE"} · ${j.amount?money(j.amount):j.status}</b></div>
+    <div class="ln sub"><span>${esc((j.description||"").replace(/\s+/g," ").slice(0,140))}</span></div>${photoStrip(j.id)}`;
+  return `<div class="dgrid">
+   <div class="dcard"><div class="lbl">ACTIVE JOBS</div><div class="big" data-count="${d.activeJobs}">0</div></div>
+   <div class="dcard"><div class="lbl">ON SCHEDULE</div><div class="big g">${d.onSchedule}</div></div>
+   <div class="dcard"><div class="lbl">BEHIND DATE</div><div class="big" style="color:var(--amb)">${d.delayed}</div></div>
+   <div class="dcard"><div class="lbl">COMPLETED THIS WEEK</div><div class="big g">${(d.dfCompletedWeek||[]).length}</div></div>
+   <div class="full"><div class="sect">DATAFORMA — SCHEDULED AND IN PROGRESS</div>
+     ${S.map(row).join("")||'<div class="ln"><span>Nothing scheduled in Dataforma</span></div>'}</div>
+   <div class="half"><div class="sect">ESTIMATING LOG — UNDER CONTRACT</div>
+     ${W.map(x=>`<div class="ln"><span>${esc(x.name)}</span><b>${x.value?money(x.value):esc(x.stage)}</b></div>`).join("")||'<div class="ln"><span>None marked won in the log</span></div>'}</div>
+   <div class="half"><div class="sect">COMPLETED THIS WEEK</div>
+     ${(d.dfCompletedWeek||[]).map(x=>`<div class="ln"><span>${esc(x.name)}</span><b class="g">${fmtDay(x.completed)}</b></div>`).join("")||'<div class="ln"><span>None</span></div>'}</div>
+  </div>`},
+ projects:d=>{
+  const S=d.service||[];
+  /* mirror Dataforma's work-order queues exactly, in its order */
+  const QUEUES=[["REPORTED","a"],["SCHEDULED","g"],["IN-PROGRESS","g"],["ESTIMATE REQUESTED","a"],["ESTIMATE COMPLETED",""],["BUDGETED / PROPOSED",""],["ON-HOLD","faint"]];
+  const groups={}; S.forEach(x=>{ (groups[x.status]=groups[x.status]||[]).push(x); });
+  const extra=Object.keys(groups).filter(k=>!QUEUES.some(q=>q[0]===k)).map(k=>[k,""]);
+  const all=[...QUEUES,...extra];
+  const age=iso=>iso?Math.max(0,Math.round((Date.now()-new Date(String(iso).slice(0,10)+"T12:00:00"))/86400000)):0;
+  const color=t=>t==="a"?"color:var(--amb)":t==="g"?"color:var(--grn)":t==="faint"?"color:var(--faint)":"";
+  return `<div class="dgrid">
+   <div class="full" style="display:grid;grid-template-columns:repeat(${all.length},1fr);gap:.8rem">
+     ${all.map(([k,t])=>`<div class="dcard" style="padding:.8rem .9rem"><div class="lbl" style="font-size:.66rem">${esc(k)}</div><div class="big sm" style="${color(t)}">${(groups[k]||[]).length}</div></div>`).join("")}</div>
+   ${all.filter(([k])=>groups[k]).map(([k,t])=>`<div class="half"><div class="sect" style="${color(t)}">${esc(k)} · ${groups[k].length}</div>
+     ${groups[k].sort((a,b)=>String(a.since||"").localeCompare(String(b.since||""))).map(x=>`<div class="ln"><span>${esc(x.name)}${x.assignedTo?` <span style="color:var(--t3)">· ${esc(x.assignedTo)}</span>`:""}</span>
+        <b class="${age(x.since)>14?"a":""}">${age(x.since)}d${x.amount?" · "+money(x.amount):""}</b></div>
+      <div class="ln sub"><span>${esc((x.description||"").replace(/\s+/g," ").slice(0,110))}</span></div>${/REPORTED|SCHEDULED|IN-PROGRESS/.test(k)?photoStrip(x.id):""}`).join("")}</div>`).join("")||'<div class="full"><div class="ln"><span>Dataforma not connected</span></div></div>'}
+  </div>`},
+ cash:d=>{
+  const q=d.qb||{}, ar=q.ar, ap=q.ap, y=q.ytd;
+  if(!ar&&!ap) return `<div class="dgrid"><div class="full"><div class="sect">WAITING ON THE QUICKBOOKS EXPORT</div><div class="ln"><span>Cash reads the A/R and A/P aging exports in the QUICKBOOKS folder.</span></div></div></div>`;
+  const b=ar?ar.buckets:{current:0,d30:0,d60:0,d90:0,over:0}, p=ap?ap.buckets:{current:0,d30:0,d60:0,d90:0,over:0};
+  const arNow=b.current+b.d30, arLate=b.d60+b.d90+b.over, apNow=p.current+p.d30, apLate=p.d60+p.d90+p.over;
+  const burn=y&&y.expense? y.expense/Math.max(1,(new Date().getMonth()+1)) : 0;
+  const neg=v=>(v<0?"-":"")+money(Math.abs(v||0));
+  return `<div class="dgrid">
+   <div class="dcard"><div class="lbl">COLLECTIBLE NOW</div><div class="big g">${money(arNow)}</div><div class="delta">AR CURRENT + 1–30 DAYS</div></div>
+   <div class="dcard"><div class="lbl">DUE NOW</div><div class="big" style="color:var(--amb)">${money(apNow)}</div><div class="delta">AP CURRENT + 1–30 DAYS</div></div>
+   <div class="dcard"><div class="lbl">NET NOW</div><div class="big ${(arNow-apNow)>=0?"g":"r"}">${neg(arNow-apNow)}</div><div class="delta">IF EVERYONE PAYS ON TIME</div></div>
+   <div class="dcard"><div class="lbl">MONTHLY OVERHEAD</div><div class="big sm">${money(burn)}</div><div class="delta">YTD OVERHEAD ÷ MONTHS</div></div>
+   <div class="half"><div class="sect">COLLECT — WHO OWES, OLDEST FIRST</div>
+     ${(ar?ar.largest:[]).slice().sort((x,y2)=>(y2.over60||0)-(x.over60||0)||y2.total-x.total).slice(0,12).map(c=>`<div class="ln"><span>${esc(c.name)}</span><b class="${c.over60>0?"r":c.total-c.current>0?"a":""}">${money(c.total)}${c.over60>0?" · "+money(c.over60)+" past 60":""}</b></div>
+       ${c.jobs.length?`<div class="ln sub"><span>${c.jobs.map(j=>esc(j.name)+" "+money(j.total)).join(" · ")}</span></div>`:""}`).join("")}
+     ${ar&&ar.excludedTotal?`<div class="ln sub"><span>${money(ar.excludedTotal)} written off and excluded: ${ar.excluded.map(x=>esc(x.name)).join(", ")}</span></div>`:""}</div>
+   <div class="half"><div class="sect">PAY — WHO WE OWE</div>
+     ${(ap?ap.largest:[]).slice(0,12).map(c=>`<div class="ln"><span>${esc(c.name)}</span><b class="${c.over60>0?"a":""}">${money(c.total)}${c.over60>0?" · "+money(c.over60)+" past 60":""}</b></div>`).join("")}
+     ${ap&&ap.excludedTotal?`<div class="ln sub"><span>${money(ap.excludedTotal)} written off and excluded: ${ap.excluded.map(x=>esc(x.name)).join(", ")}</span></div>`:""}
+     <div class="sect">AGING</div>
+     <div class="ln"><span>AR past 60 days</span><b class="r">${money(arLate)}</b></div>
+     <div class="ln"><span>AP past 60 days</span><b class="a">${money(apLate)}</b></div>
+     <div class="ln"><span>AR minus AP, everything open</span><b class="${(q.netPosition||0)>=0?"g":"r"}">${neg(q.netPosition||0)}</b></div>
+     <div class="ln sub"><span>Due-this-week precision needs the A/R and A/P Aging Detail exports added to the Monday set.</span></div></div>
+  </div>`},
+ finance:d=>{
+  const q=d.qb||{}, ar=q.ar, ap=q.ap, y=q.ytd, m=q.month, py=q.prevYear;
+  const neg=v=>(v<0?"-":"")+money(Math.abs(v||0));
+  const cls=v=>v>=0?"g":"r";
+  if(!d.qbConnected) return `<div class="dgrid"><div class="full"><div class="sect">QUICKBOOKS EXPORT NOT FOUND</div>
+    <div class="ln"><span>Save the six weekly reports as .xlsx into the QUICKBOOKS folder in OneDrive and this screen fills in.</span></div>
+    <div class="ln"><span>Issued this month from the log</span><b>${money(d.revenue||0)}</b></div></div></div>`;
+  const agRow=(b,t)=>`<div class="ln"><span>Current</span><b class="g">${money(b.current)}</b></div>
+    <div class="ln"><span>1–30 days</span><b>${money(b.d30)}</b></div>
+    <div class="ln"><span>31–60 days</span><b class="a">${money(b.d60)}</b></div>
+    <div class="ln"><span>61–90 days</span><b class="a">${money(b.d90)}</b></div>
+    <div class="ln"><span>Over 90 days</span><b class="r">${money(b.over)}</b></div>`;
+  return `<div class="dgrid">
+   <div class="dcard"><div class="lbl">INCOME · ${esc(y?y.label:"YTD")}</div><div class="big g" data-count="${y?y.income:0}" data-money="1">$0</div><div class="delta ${/^\+/.test(d.revDelta||"")?"up":"wa"}">${d.revDelta||""}</div></div>
+   <div class="dcard"><div class="lbl">GROSS PROFIT · YTD</div><div class="big ${cls(y?y.gp:0)}">${neg(y?y.gp:0)}</div><div class="delta">${d.margin} MARGIN${py?" · "+money(py.gp)+" LAST YEAR":""}</div></div>
+   <div class="dcard"><div class="lbl">NET INCOME · YTD</div><div class="big ${cls(y?y.net:0)}">${neg(y?y.net:0)}</div><div class="delta">${py?"LAST YEAR "+neg(py.net):""}</div></div>
+   <div class="dcard"><div class="lbl">AR MINUS AP</div><div class="big ${cls(q.netPosition||0)}">${neg(q.netPosition||0)}</div><div class="delta">${esc(d.qbNote||"")}</div></div>
+   <div class="half"><div class="sect">ACCOUNTS RECEIVABLE · ${money(ar?ar.total:0)}${ar&&ar.excludedTotal?` <span style="color:var(--t3)">(${money(ar.excludedTotal)} written off, excluded)</span>`:""}</div>
+     ${ar?agRow(ar.buckets):""}
+     <div class="sect">WHO OWES US</div>
+     ${(ar?ar.largest:[]).slice(0,8).map(c=>`<div class="ln"><span>${esc(c.name)}</span><b class="${c.over60>0?"a":""}">${money(c.total)}${c.over60>0?` <span style="color:var(--red)">· ${money(c.over60)} 60+</span>`:""}</b></div>
+       ${c.jobs.length>1?`<div class="ln sub"><span>${c.jobs.map(j=>esc(j.name)+" "+money(j.total)).join(" · ")}</span></div>`:""}`).join("")}</div>
+   <div class="half"><div class="sect">ACCOUNTS PAYABLE · ${money(ap?ap.total:0)}${ap&&ap.excludedTotal?` <span style="color:var(--t3)">(${money(ap.excludedTotal)} written off, excluded)</span>`:""}</div>
+     ${ap?agRow(ap.buckets):""}
+     <div class="sect">WHO WE OWE</div>
+     ${(ap?ap.largest:[]).slice(0,8).map(c=>`<div class="ln"><span>${esc(c.name)}</span><b class="${c.over60>0?"a":""}">${money(c.total)}</b></div>`).join("")}</div>
+   <div class="half"><div class="sect">THIS MONTH · ${esc(m?m.label:"")}</div>
+     <div class="ln"><span>Income</span><b>${money(m?m.income:0)}</b></div>
+     <div class="ln"><span>Gross profit</span><b class="${cls(m?m.gp:0)}">${neg(m?m.gp:0)}</b></div>
+     <div class="ln"><span>Overhead</span><b>${money(m?m.expense:0)}</b></div>
+     <div class="ln"><span>Net</span><b class="${cls(m?m.net:0)}">${neg(m?m.net:0)}</b></div>
+     <div class="sect">YEAR TO DATE MIX</div>
+     <div class="ln"><span>Production income</span><b>${money(y?y.production:0)}</b></div>
+     <div class="ln"><span>Service &amp; maintenance income</span><b>${money(y?y.service:0)}</b></div>
+     <div class="ln"><span>Cost of goods</span><b>${money(y?y.cogs:0)}</b></div>
+     <div class="ln"><span>Overhead</span><b>${money(y?y.expense:0)}</b></div></div>
+   <div class="half"><div class="sect">BIGGEST COSTS · YTD</div>
+     ${(y?y.topExpenses:[]).slice(0,8).map(x=>`<div class="ln"><span>${esc(x.label)}</span><b>${money(x.values[1]||x.values[0]||0)}</b></div>`).join("")}
+     <div class="sect">TOP CUSTOMERS · SALES YTD</div>
+     ${((q.sales||{}).top||[]).slice(0,6).map(c=>`<div class="ln"><span>${esc(c.name)}</span><b>${money(c.value)}</b></div>`).join("")}</div>
+   ${(q.incomeByCustomer&&q.incomeByCustomer.bottom.length)?`<div class="full"><div class="sect">JOBS LOSING MONEY · YTD</div>
+     ${q.incomeByCustomer.bottom.slice(0,6).map(c=>`<div class="ln"><span>${esc(c.name)}</span><b class="r">${neg(c.value)}</b></div>`).join("")}</div>`:""}
+  </div>`},
+ comms:d=>`
+  <div class="dgrid">
+   <div class="dcard"><div class="lbl">BID REQUESTS IN QUEUE</div><div class="big" data-count="${(d.newBids||[]).length}">0</div></div>
+   <div class="dcard"><div class="lbl">MISSING INFO</div><div class="big" style="color:var(--amb)">${d.bidsMissing||0}</div></div>
+   <div class="dcard"><div class="lbl">DRAFTS WAITING</div><div class="big ${d.drafts?"":"sm"}" style="${d.drafts?"color:var(--gold-bright)":"color:var(--faint)"}">${d.drafts||0}</div></div>
+   <div class="dcard"><div class="lbl">MICROSOFT 365</div><div class="big sm ${d.msSignedIn?"g":""}">${d.msSignedIn?"CONNECTED":"SIGNED OUT"}</div></div>
+   <div class="full"><div class="sect">INBOUND BID REQUESTS</div>
+     ${(d.newBids||[]).map(b=>`<div class="ln"><span>${esc(b.project_name||"Untitled")}${b.rep||b.requester_company?` <span style="color:var(--t3)">· ${esc(b.rep||b.requester_company)}</span>`:""}</span>
+        <b class="${(b.missing||[]).length?"a":"g"}">${(b.missing||[]).length?"MISSING "+esc(b.missing.join(", ")).toUpperCase():"READY"}</b></div>
+      <div class="ln sub"><span>${esc(b.address||"")}${b.due?" · due "+esc(b.due):""}</span></div>`).join("")||'<div class="ln"><span>Nothing in the queue — bidwatch checks every 5 minutes</span></div>'}</div>
+   ${d.drafts?`<div class="full"><div class="sect">DRAFTS CHIEF WROTE</div><div class="ln"><span>${d.drafts} draft${d.drafts>1?"s":""} in your Outlook Drafts folder asking reps for missing info</span><b class="a">REVIEW AND SEND</b></div></div>`:""}
+  </div>`,
+ intel:d=>`
+  <div class="dgrid">
+   <div class="dcard"><div class="lbl">FLAGGED</div><div class="big" style="color:var(--amb)">${(d.intel||[]).length}</div></div>
+   <div class="dcard"><div class="lbl">BIDS DUE SOON</div><div class="big sm">${(d.bids||[]).filter(b=>b.urgent||b.soon).length}</div></div>
+   <div class="dcard"><div class="lbl">APPROVALS ON FILE</div><div class="big sm">${d.approvals||0}</div></div>
+   <div class="dcard"><div class="lbl">PLACEHOLDER PRICES</div><div class="big sm">${d.placeholders||0}</div></div>
+   <div class="full"><div class="sect">WHAT CHIEF NOTICED — FROM YOUR OWN DATA</div>
+     ${(d.intel||[]).map(i=>`<div class="ln"><span>${esc(i.head)}</span><b class="${i.tone||""}">${esc(i.val||"")}</b></div>${i.note?`<div class="ln sub"><span>${esc(i.note)}</span></div>`:""}`).join("")||'<div class="ln"><span>Nothing flagged right now</span></div>'}
+     <div class="ln sub"><span>Intel is the noticing layer: bids going quiet, approvals expiring, catalog prices still placeholders, accounts untouched. It reads the log, CRM, and assembly library every refresh.</span></div></div>
+  </div>`,
+ calendar:d=>{
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const first=new Date(y,m,1), start=first.getDay(), dim=new Date(y,m+1,0).getDate();
+  const ev=(d.eventsAll||d.events||[]);
+  const byDay={}; ev.forEach(e=>{ if(!e.when) return; const w=new Date(e.when); if(w.getMonth()!==m||w.getFullYear()!==y) return; (byDay[w.getDate()]=byDay[w.getDate()]||[]).push(e); });
+  (d.dfSchedule||[]).forEach(x=>{ if(!x.when) return; const w=new Date(String(x.when).slice(0,10)+"T12:00:00"); if(w.getMonth()!==m||w.getFullYear()!==y) return; (byDay[w.getDate()]=byDay[w.getDate()]||[]).push({title:"CREW · "+x.name, crew:true}); });
+  let cells=""; for(let i=0;i<start;i++) cells+='<div class="cal-cell empty"></div>';
+  for(let dd=1; dd<=dim; dd++){ const items=byDay[dd]||[]; const isT=dd===now.getDate();
+    cells+=`<div class="cal-cell ${isT?"today":""}"><div class="cal-n">${dd}</div>${items.slice(0,3).map(e=>`<div class="cal-ev ${e.crew?"crew":""}">${e.time&&!e.crew?e.time+" ":""}${esc(e.title)}</div>`).join("")}${items.length>3?`<div class="cal-ev more">+${items.length-3}</div>`:""}</div>`; }
+  return `<div class="dgrid">
+   <div class="full"><div class="sect">${now.toLocaleDateString("en-US",{month:"long",year:"numeric"}).toUpperCase()} — MEETINGS FROM OUTLOOK · CREW DAYS FROM DATAFORMA</div>
+     <div class="cal-head">${["SUN","MON","TUE","WED","THU","FRI","SAT"].map(x=>`<div>${x}</div>`).join("")}</div>
+     <div class="cal-grid">${cells}</div></div>
+   <div class="full"><div class="sect">TODAY</div>
+     ${(d.events||[]).map(e=>`<div class="ln"><span>${e.time}</span><b class="${e.past?"":"g"}">${esc(e.title)}</b></div>`).join("")||'<div class="ln"><span>Nothing on the calendar today</span></div>'}</div>
+  </div>`},
+ command:d=>`
+  <div class="dgrid">
+   ${[["AI ASSISTANT","ONLINE",1],["MICROSOFT 365",d.msSignedIn?"CONNECTED":"SIGNED OUT",d.msSignedIn],["DATAFORMA",d.dfConnected?"CONNECTED":"NOT CONNECTED",d.dfConnected],["QUICKBOOKS",d.qbConnected?"WEEKLY EXPORT":"EXPORT PENDING",d.qbConnected]]
+     .map(([k,v,ok])=>`<div class="dcard"><div class="lbl">${k}</div><div class="big sm ${ok?"g":""}" style="${ok?"":"color:var(--amb)"}">${v}</div></div>`).join("")}
+   <div class="half"><div class="sect">DATA SOURCES</div>
+     <div class="ln"><span>Estimating log</span><b class="g">${d._logNames?d._logNames.length+" ROWS":"—"}</b></div>
+     <div class="ln"><span>CRM (Sales Pipeline)</span><b class="g">${d.accounts||0} ACCOUNTS</b></div>
+     <div class="ln"><span>Dataforma work orders</span><b class="${d.dfConnected?"g":"a"}">${d.dfConnected?(d.dfOpen+" OPEN"):"OFFLINE"}</b></div>
+     <div class="ln"><span>Material catalog</span><b>${(d.catalog||0).toLocaleString()} ITEMS · ${d.placeholders||0} PLACEHOLDERS</b></div>
+     <div class="ln"><span>Approval library</span><b>${d.approvals||0} ON FILE</b></div>
+     <div class="ln"><span>QuickBooks exports</span><b class="${d.qbConnected?"g":"a"}">${d.qbConnected?esc(d.qbNote||"LOADED"):"NOT FOUND"}</b></div></div>
+   <div class="half"><div class="sect">WATCHERS</div>
+     <div class="ln"><span>Bid watcher (inbox every 5 min)</span><b class="${d.msSignedIn?"g":"a"}">${d.msSignedIn?"RUNNING":"NEEDS SIGN-IN"}</b></div>
+     <div class="ln"><span>Overnight queue</span><b>${d.overnight||0} WAITING</b></div>
+     <div class="ln"><span>Drafts written</span><b class="${d.drafts?"a":""}">${d.drafts||0}</b></div>
+     <div class="ln"><span>Social posts on record</span><b>${d.postCount||0}</b></div>
+     <div class="ln"><span>Screen refresh</span><b>EVERY 90 SECONDS</b></div></div>
+  </div>`,
+ social:d=>{const p=d.post; if(!p) return `<div class="ln"><span>Nothing drafted</span></div>`;
+  return `<div class="dgrid">
+   <div class="half"><div class="sect">LINKEDIN</div>
+     <div style="font-size:.78rem;line-height:1.8;color:var(--mute)">${p.linkedin}</div></div>
+   <div class="half"><div class="sect">INSTAGRAM</div>
+     <div style="font-size:.78rem;line-height:1.8;color:var(--mute)">${p.instagram}</div></div>
+   <div class="full"><div class="sect">PHOTOS</div>
+     <div style="display:flex;gap:.6rem">${Array.from({length:6},(_,i)=>
+       `<div style="flex:1;aspect-ratio:1.4;border:1px solid ${i===p.chosen?"var(--gold)":"rgba(255,255,255,.09)"};
+         background:linear-gradient(150deg,rgba(232,176,75,.16),rgba(255,255,255,.03));
+         display:flex;align-items:flex-end;padding:.3rem"><span style="font-size:.5rem;color:var(--faint)">${i+1}</span></div>`).join("")}</div></div>
+   <div class="full"><div class="sect">SCHEDULE</div>
+     <div class="ln"><span>Next slot</span><b class="a">${p.slot}</b></div>
+     <div class="ln"><span>Posted on record</span><b>${d.postCount}</b></div></div>
+  </div>`},
+ weather:d=>`
+  <div class="dgrid">
+   <div class="full"><div class="sect">LIVE RADAR — SOUTH FLORIDA</div>
+     <iframe src="https://www.rainviewer.com/map.html?loc=26.25,-80.35,8&oCS=1&c=3&o=83&lm=1&layer=radar&sm=1&sn=1&ts=2" style="width:100%;height:32rem;border:1px solid rgba(232,176,75,.16);border-radius:6px;background:#060b10" loading="lazy" allowfullscreen></iframe></div>
+   <div class="dcard"><div class="lbl">NOW</div><div class="big g">${d.temp}°</div><div class="delta ${d.verdict==="GO"?"up":"wa"}">${d.verdict}</div></div>
+   <div class="dcard"><div class="lbl">WIND</div><div class="big sm">${d.wind} MPH</div></div>
+   <div class="dcard"><div class="lbl">GUST</div><div class="big sm">${d.gust} MPH</div></div>
+   <div class="dcard"><div class="lbl">SITES AFFECTED</div><div class="big sm" style="color:var(--amb)">${d.sitesHit}</div></div>
+   <div class="full"><div class="sect">FIVE DAY</div>
+     ${d.days.map(x=>`<div class="ln"><span>${x.day}</span>
+       <b class="${x.v==="NO GO"?"r":x.v==="CAUTION"?"a":"g"}">${x.hi}/${x.lo} · ${x.pop}% rain · ${x.wind} mph · ${x.v}</b></div>`).join("")}</div>
+  </div>`
+};
+function estView(d){const e=d.estimate;
+  if(!e) return "";
+  const ok=e.margin>=30;
+  return `<div class="dgrid">
+   <div class="dcard"><div class="lbl">BASE BID</div><div class="big g" data-count="${e.bid}" data-money="1">$0</div></div>
+   <div class="dcard"><div class="lbl">MARGIN</div><div class="big" style="color:${ok?"var(--grn)":"var(--red)"}">${e.margin}%</div></div>
+   <div class="dcard"><div class="lbl">ALL-IN / SQUARE</div><div class="big sm">$${e.perSq}</div></div>
+   <div class="dcard"><div class="lbl">SQUARES</div><div class="big sm">${e.squares}</div></div>
+   <div class="half"><div class="sect">BASE BID</div>
+     <div class="ln"><span>Materials</span><b>${money(e.materials)}</b></div>
+     <div class="ln"><span>Labor · ${e.squares} SQ at $${e.laborRate}</span><b>${money(e.labor)}</b></div>
+     <div class="ln"><span>General conditions</span><b>${money(e.gc)}</b></div>
+     <div class="ln"><span>Hard cost</span><b>${money(e.cost)}</b></div>
+     <div class="ln"><span>Profit</span><b class="${ok?"g":"r"}">${money(e.bid-e.cost)}</b></div></div>
+   <div class="half"><div class="sect">ASSEMBLY</div>
+     <div class="ln"><span>System</span><b>${e.system}</b></div>
+     <div class="ln"><span>Deck</span><b>${e.deck}</b></div>
+     <div class="ln"><span>Approval</span><b>${e.noa}</b></div>
+     <div class="ln"><span>County</span><b>${e.county}</b></div>
+     <div class="sect">WIND</div>
+     <div class="ln"><span>Corner</span><b class="a">${e.corner} psf</b></div>
+     <div class="ln"><span>Perimeter</span><b>${e.perimeter} psf</b></div>
+     <div class="ln"><span>Field</span><b>${e.field} psf</b></div></div>
+   <div class="full"><div class="sect">ALTERNATES</div>
+     ${(e.alts||[]).map(a=>`<div class="ln"><span>${a.n}</span><b>${money(a.v)}</b></div>`).join("")||'<div class="ln"><span>None priced</span></div>'}</div>
+  </div>`}
+window.openJobFile=(project,kind)=>{ log("OPENING "+kind.toUpperCase()+" — "+project,"sys");
+  if(kind==="estimate"){ fetch("/api/estimate/open",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({what:project})}).then(r=>r.json()).then(r=>{ if(!r.ok) return log("COULD NOT OPEN — "+r.error,"hot"); log("ESTIMATE OPEN — "+r.project,"ok"); refreshNow(); }).catch(e=>log("COULD NOT OPEN — "+e.message,"hot")); return; }
+  fetch("/api/job/open?project="+encodeURIComponent(project)+"&kind="+kind).then(r=>r.json()).then(r=>{ if(!r.ok) log("COULD NOT OPEN — "+r.error,"hot"); }).catch(e=>log("COULD NOT OPEN — "+e.message,"hot")); };
+const jobBtns=name=>`<span style="white-space:nowrap"><button class="esc" style="padding:.2rem .6rem;font-size:.66rem;margin-left:.5rem" onclick="event.stopPropagation();openJobFile(${JSON.stringify(name)},'estimate')">ESTIMATE</button><button class="esc" style="padding:.2rem .6rem;font-size:.66rem;margin-left:.3rem" onclick="event.stopPropagation();openJobFile(${JSON.stringify(name)},'proposal')">PROPOSAL</button></span>`;
+/* CompanyCam / Dataforma photos — loaded after the panel is on screen, a few jobs at a time */
+window.loadWoPhotos=function(root){
+  const boxes=[...(root||document).querySelectorAll("[data-wo-photos]")].slice(0,10);
+  boxes.forEach((box,i)=>setTimeout(()=>{
+    const id=box.dataset.woPhotos; if(!id||box.dataset.done) return; box.dataset.done="1";
+    fetch("/api/dataforma/wo/"+id+"/photos?n=6").then(r=>r.json()).then(p=>{
+      if(!p.ok||!p.photos.length){ box.remove(); return; }
+      box.innerHTML=p.photos.map(x=>`<img src="${x.url}" title="${esc(x.name||"")}" loading="lazy" style="height:5.2rem;width:7rem;object-fit:cover;border-radius:4px;border:1px solid rgba(242,191,86,.25)">`).join("");
+    }).catch(()=>box.remove());
+  }, i*250));
+};
+const photoStrip=id=>`<div data-wo-photos="${id}" style="display:flex;gap:.4rem;margin:.2rem 0 .5rem;min-height:0"></div>`;
+/* any module without its own sub-screen falls back to its card, enlarged */
+MODULES.forEach(m=>{ if(!DIVE[m.id]) DIVE[m.id]=d=>`<div class="dgrid"><div class="full">${m.card(d)}</div></div>`; });
+
+let diveId=null;
+function dive(id){
+  try{
+    const m=MODULES.find(x=>x.id===id); if(!m) return;
+    goToId(id); diveId=id;
+    setTimeout(()=>{
+      try{
+        const el=document.getElementById("dive");
+        const b=el.querySelector(".dbody");
+        el.querySelector("h2").textContent=m.name;
+        el.querySelector(".dh svg").innerHTML=ICON[id]||"";
+        let html="";
+        try{ html = DIVE[id] ? DIVE[id](DATA) : ""; }
+        catch(err){ console.error("[chief] dive build:",err);
+          html='<div class="dgrid"><div class="full"><div class="sect">COULD NOT BUILD THIS VIEW</div>'
+             +'<div class="ln"><span>'+String(err.message||err)+'</span></div></div></div>'; }
+        b.innerHTML = html || '<div class="dgrid"><div class="full">'
+          +'<div class="sect">NOTHING TO SHOW</div>'
+          +'<div class="ln"><span>No data for this module yet.</span></div></div></div>';
+        setState(S.DIVE);
+        /* Draw work is deferred and individually guarded. A failure here used
+           to escape into the animation frame and take the whole page down. */
+        setTimeout(()=>{
+          try{ b.querySelectorAll("[data-count]").forEach(countUp); }catch(e){ console.error("[chief] countUp",e); }
+          try{ b.querySelectorAll(".bar i").forEach((x,i)=>setTimeout(()=>x.style.width=(x.dataset.w||0)+"%",90+i*55)); }catch(e){}
+          try{ b.querySelectorAll(".fbar").forEach((f,i)=>setTimeout(()=>f.style.width=Math.max(28,f.dataset.w)+"%",120+i*70)); }catch(e){}
+          try{ b.querySelectorAll(".spark").forEach(sp=>{
+            const v=(sp.dataset.spark||"").split(",").map(Number), mx=Math.max(...v,1);
+            sp.innerHTML=v.map(()=>"<i></i>").join("");
+            [...sp.children].forEach((x,i)=>setTimeout(()=>x.style.height=(v[i]/mx*100)+"%",i*45));
+          }); }catch(e){}
+          try{ b.querySelectorAll(".trend").forEach(trend); }catch(e){ console.error("[chief] trend",e); }
+          try{ b.querySelectorAll(".radarC").forEach(radar); }catch(e){ console.error("[chief] radar",e); }
+          try{ if(window.loadWoPhotos) loadWoPhotos(b); }catch(e){}
+        },60);
+      }catch(err){ console.error("[chief] dive:",err); setState(S.IDLE); }
+    },380);
+  }catch(err){ console.error("[chief] dive outer:",err); }
+}
+function undive(){ if(state===S.DIVE){ diveId=null; setState(S.IDLE); } }
+
+/* ================= AI core ================= */
+/* Gold at rest. It cools to green when it hears you, to blue while it thinks,
+   and warms back to gold when it speaks - the V1 behaviour in the new language. */
+const cc=document.getElementById("core"), ctx=cc.getContext("2d");
+let CS=400, amp=0, ampTarget=0, spin=0, T=0;
+const PAL={
+  idle:     {a:[220,174,79],  b:[255,214,122], c:[157,119,54]},
+  listening:{a:[67,217,120],  b:[150,255,190], c:[38,140,80]},
+  thinking: {a:[91,160,232],  b:[160,205,255], c:[48,92,150]},
+  speaking: {a:[241,199,107], b:[255,232,170], c:[190,140,50]}
+};
+let CUR={a:[220,174,79],b:[255,214,122],c:[157,119,54]};
+const mix=(x,y,k)=>[Math.round(x[0]+(y[0]-x[0])*k),Math.round(x[1]+(y[1]-x[1])*k),Math.round(x[2]+(y[2]-x[2])*k)];
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+
+/* a small node network inside the sphere, carried over from V1 */
+const NODES=[], LINKS=[];
+[[26,1],[16,.66],[8,.36]].forEach(([n,rad],sh)=>{
+  for(let i=0;i<n;i++){
+    const y=1-(i/(n-1||1))*2, r=Math.sqrt(Math.max(0,1-y*y)), th=Math.PI*(1+Math.sqrt(5))*i;
+    NODES.push({x:Math.cos(th)*r*rad,y:y*rad,z:Math.sin(th)*r*rad,shell:sh,fire:0,
+      ph:Math.random()*6.28,drift:.4+Math.random()*.8});
+  }
+});
+for(let i=0;i<NODES.length;i++) for(let k=i+1;k<NODES.length;k++){
+  const a=NODES[i],b=NODES[k];
+  if((a.x-b.x)**2+(a.y-b.y)**2+(a.z-b.z)**2 < .40) LINKS.push({a:i,b:k,sig:-1,sp:.5+Math.random()*.8});
+}
+const ADJ=NODES.map(()=>[]); LINKS.forEach((l,k)=>{ADJ[l.a].push(k);ADJ[l.b].push(k);});
+function fireNode(i,d){ if(d>2||!NODES[i]) return; NODES[i].fire=1;
+  ADJ[i].slice(0,2).forEach(k=>{ const l=LINKS[k]; if(l.sig>=0) return; l.sig=0; l.from=i;
+    setTimeout(()=>fireNode(l.a===i?l.b:l.a,d+1), 240+Math.random()*160); }); }
+setInterval(()=>{ if(!window.PAUSED && Math.random()<.6) fireNode(Math.floor(Math.random()*NODES.length),0); },1000);
+
+const ORB=Array.from({length:8},(_,i)=>({a:i/8*6.28, s:.06+Math.random()*.05}));
+let WAVE=new Float32Array(150);
+function sizeCore(){
+  const b=cc.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1);
+  if(!b.width) return;
+  cc.width=b.width*d; cc.height=b.height*d; ctx.setTransform(d,0,0,d,0,0); CS=b.width;
+}
+addEventListener("resize",sizeCore);
+const rotY=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return{x:p.x*c-p.z*s,y:p.y,z:p.x*s+p.z*c};};
+const rotX=(p,a)=>{const c=Math.cos(a),s=Math.sin(a);return{x:p.x,y:p.y*c-p.z*s,z:p.y*s+p.z*c};};
+
+function coreDraw(){
+  T+=.016; amp+=(ampTarget-amp)*.13;
+  const C=CS/2, R=CS*.5;
+  if(!isFinite(C)||R<=0){ if(!window.PAUSED) requestAnimationFrame(coreDraw); return; }
+  ctx.clearRect(0,0,CS,CS);
+  const listening=state===S.LISTENING, thinking=state===S.PROCESSING, speaking=state===S.SPEAKING;
+  const want = listening?PAL.listening : thinking?PAL.thinking : speaking?PAL.speaking : PAL.idle;
+  CUR={a:mix(CUR.a,want.a,.07),b:mix(CUR.b,want.b,.07),c:mix(CUR.c,want.c,.07)};
+  const heat=listening?.52:thinking?.44:speaking?.5:.2;
+  const br=1+Math.sin(T*1.25)*.012, K=CS/420;
+
+  const halos=[[.97,0,6.28],[.93,.4,3.1],[.93,3.6,5.9],[.88,0,6.28],[.83,1.2,4.3]];
+  halos.forEach(([r,a0,a1],i)=>{
+    ctx.save(); ctx.translate(C,C); ctx.rotate(spin*(i%2?-.5:.35));
+    ctx.strokeStyle=`rgba(181,214,230,${.30+heat*.16})`;
+    ctx.lineWidth=(i===0||i===3)?1*K:.8*K;
+    ctx.beginPath(); ctx.arc(0,0,R*r*br,a0,a1); ctx.stroke(); ctx.restore();
+  });
+  ctx.save(); ctx.translate(C,C); ctx.rotate(-spin*.9);
+  for(let k=0;k<72;k++){
+    const a=k/72*6.28, big=k%9===0, rr=R*.88*br;
+    ctx.strokeStyle=`rgba(181,214,230,${big?.34:.13})`; ctx.lineWidth=(big?1.1:.6)*K;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);
+    ctx.lineTo(Math.cos(a)*(rr+(big?7:3.4)*K),Math.sin(a)*(rr+(big?7:3.4)*K));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  spin+=.0016*(1+(thinking?1.6:0)+amp*.6);
+  ORB.forEach(p=>{
+    p.a+=p.s*.006*(1+(thinking?1.5:0));
+    const rr=R*.93*br, x=C+Math.cos(p.a)*rr, y=C+Math.sin(p.a)*rr;
+    const g=ctx.createRadialGradient(x,y,0,x,y,7*K);
+    g.addColorStop(0,rgba(CUR.b,.85+heat*.15)); g.addColorStop(.3,rgba(CUR.a,.55));
+    g.addColorStop(1,rgba(CUR.a,0));
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,7*K,0,6.28); ctx.fill();
+    ctx.fillStyle=rgba(CUR.b,.95); ctx.beginPath(); ctx.arc(x,y,1.5*K,0,6.28); ctx.fill();
+  });
+
+  const SR=R*.66*br;
+  const sg=ctx.createRadialGradient(C-SR*.4,C-SR*.55,SR*.05,C,C,SR);
+  sg.addColorStop(0,"rgba(255,255,255,.18)"); sg.addColorStop(.25,"rgba(34,48,56,.13)");
+  sg.addColorStop(.7,"rgba(6,12,17,.64)"); sg.addColorStop(1,"rgba(4,9,13,.85)");
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(C,C,SR,0,6.28); ctx.fill();
+
+  /* the node network, rotating slowly inside the glass */
+  const P=NODES.map(n=>{ const pf=1+Math.sin(T*n.drift+n.ph)*.05;
+    return rotX(rotY({x:n.x*pf,y:n.y*pf,z:n.z*pf},T*.16),Math.sin(T*.1)*.26); });
+  LINKS.forEach(l=>{
+    const a=P[l.a], b=P[l.b], d=((a.z+b.z)/2+1)/2;
+    if(d<.25) return;
+    const ax=C+a.x*SR*.82, ay=C+a.y*SR*.82, bx=C+b.x*SR*.82, by=C+b.y*SR*.82;
+    ctx.strokeStyle=rgba(CUR.a,(d-.25)*.34*(.4+heat));
+    ctx.lineWidth=d*.9*K;
+    ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+    if(l.sig>=0){
+      l.sig+=.03*l.sp*(1+amp);
+      if(l.sig>1) l.sig=-1;
+      else{ const f=l.from===l.a?l.sig:1-l.sig, g0=Math.max(0,f-.2), g1=Math.min(1,f+.03);
+        ctx.strokeStyle=rgba(CUR.b,.8*d); ctx.lineWidth=d*1.7*K;
+        ctx.beginPath();
+        ctx.moveTo(ax+(bx-ax)*g0, ay+(by-ay)*g0);
+        ctx.lineTo(ax+(bx-ax)*g1, ay+(by-ay)*g1); ctx.stroke(); }
+    }
+  });
+  NODES.forEach((n,i)=>{
+    const p=P[i], d=(p.z+1)/2;
+    if(n.fire>0) n.fire-=.02;
+    const glow=(.14+d*.5)*(.45+heat)+Math.max(0,n.fire)*.65;
+    const col=mix(CUR.a,CUR.b,Math.max(0,n.fire));
+    ctx.fillStyle=rgba(col,Math.min(1,glow));
+    ctx.beginPath(); ctx.arc(C+p.x*SR*.82, C+p.y*SR*.82, (.9+d*1.5)*K*(1+n.fire),0,6.28); ctx.fill();
+  });
+
+  ctx.strokeStyle="rgba(213,233,241,.58)"; ctx.lineWidth=2*K;
+  ctx.beginPath(); ctx.arc(C,C,SR,0,6.28); ctx.stroke();
+  [.86,.7].forEach((r,i)=>{ ctx.strokeStyle=`rgba(213,233,241,${.16-i*.05})`;
+    ctx.lineWidth=1*K; ctx.beginPath(); ctx.arc(C,C,SR*r,0,6.28); ctx.stroke(); });
+
+  const cg2=ctx.createRadialGradient(C,C,0,C,C,SR*.72);
+  cg2.addColorStop(0,rgba(CUR.b,.16+heat*.2+amp*.18));
+  cg2.addColorStop(.4,rgba(CUR.a,.07+heat*.08)); cg2.addColorStop(1,rgba(CUR.a,0));
+  ctx.fillStyle=cg2; ctx.beginPath(); ctx.arc(C,C,SR*.72,0,6.28); ctx.fill();
+
+  if(listening){ const sa=(T*1.4)%6.28;
+    ctx.strokeStyle=rgba(CUR.b,.45); ctx.lineWidth=1.6*K;
+    ctx.beginPath(); ctx.arc(C,C,R*.88,sa-.45,sa); ctx.stroke(); }
+
+  const bars=WAVE.length, spread=SR*1.24, base=C;
+  const collapse=thinking?Math.max(.06,1-((T*1.5)%2.4)):1;
+  ctx.save(); ctx.shadowColor=rgba(CUR.b,.85); ctx.shadowBlur=4*K;
+  ctx.beginPath();
+  for(let i=0;i<bars;i++){
+    const k=i/(bars-1), x=C-spread/2+k*spread, env=Math.sin(k*Math.PI);
+    let h;
+    if(thinking) h=SR*.06*env*collapse+SR*.01;
+    else if(speaking||listening){ WAVE[i]+=((Math.random()*2-1)*amp*env-WAVE[i])*.4;
+      h=Math.abs(WAVE[i])*SR*.62+SR*.012*env; }
+    else h=SR*.035*env*(.45+.55*Math.sin(T*1.2+k*6))+SR*.006;
+    ctx.moveTo(x,base-h); ctx.lineTo(x,base+h);
+  }
+  ctx.strokeStyle=rgba(CUR.b,.72+amp*.28); ctx.lineWidth=Math.max(1,1.4*K); ctx.stroke();
+  ctx.restore();
+
+  if(thinking){ for(let i=0;i<3;i++){ const a0=(T*1.15+i*2.1)%6.28;
+    ctx.strokeStyle=rgba(CUR.b,.4-i*.1); ctx.lineWidth=1.5*K;
+    ctx.beginPath(); ctx.arc(C,C,SR*(.9-i*.14),a0,a0+.65); ctx.stroke(); } }
+
+  const py=C+R*.86;
+  const pg=ctx.createRadialGradient(C,py,0,C,py,SR*1.5);
+  pg.addColorStop(0,rgba(CUR.a,.10+heat*.07)); pg.addColorStop(.5,rgba(CUR.a,.04));
+  pg.addColorStop(1,rgba(CUR.a,0));
+  ctx.save(); ctx.translate(C,py); ctx.scale(1,.16); ctx.translate(-C,-py);
+  ctx.fillStyle=pg; ctx.beginPath(); ctx.arc(C,py,SR*1.5,0,6.28); ctx.fill(); ctx.restore();
+  [[1.34,.14],[1.16,.22],[.98,.30],[.72,.44],[.46,.30]].forEach(([r,op],i)=>{
+    ctx.strokeStyle=rgba(CUR.b,op*(.5+heat*.9)); ctx.lineWidth=(i===2?1.6:1)*K;
+    ctx.beginPath(); ctx.ellipse(C,py+i*3*K,SR*r,SR*r*.15,0,0,6.28); ctx.stroke(); });
+  ctx.save(); ctx.translate(C,py); ctx.rotate(spin*.4);
+  for(let k=0;k<16;k++){ const a=k/16*6.28;
+    ctx.strokeStyle=rgba(CUR.b,.10+heat*.06); ctx.lineWidth=.8*K;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a)*SR*.5,Math.sin(a)*SR*.5*.15);
+    ctx.lineTo(Math.cos(a)*SR*1.3,Math.sin(a)*SR*1.3*.15); ctx.stroke(); }
+  ctx.restore();
+  const sp=ctx.createLinearGradient(C,py,C,py-R*.5);
+  sp.addColorStop(0,rgba(CUR.b,.10+heat*.08)); sp.addColorStop(1,rgba(CUR.b,0));
+  ctx.fillStyle=sp;
+  ctx.beginPath(); ctx.moveTo(C-SR*.9,py); ctx.lineTo(C+SR*.9,py);
+  ctx.lineTo(C+SR*.5,py-R*.5); ctx.lineTo(C-SR*.5,py-R*.5); ctx.closePath(); ctx.fill();
+
+  if(!window.PAUSED) requestAnimationFrame(coreDraw);
+}
+/* a burst through the network, for when something lands */
+window.coreBurst=function(n){ for(let i=0;i<(n||6);i++)
+  setTimeout(()=>fireNode(Math.floor(Math.random()*NODES.length),0), i*55); };
+
+/* ================= wires, briefing, CEO mode, voice ================= */
+const wc=document.getElementById("wires"), wx=wc.getContext("2d");
+let WIRES=[];
+function sizeWires(){ const d=Math.min(2,devicePixelRatio||1);
+  wc.width=innerWidth*d; wc.height=innerHeight*d; wx.setTransform(d,0,0,d,0,0); }
+addEventListener("resize",sizeWires);
+function pullFrom(id,ms){
+  const mi=MODULES.findIndex(m=>m.id===id); if(mi<0) return;
+  const el=cards[mi];
+  if(el){ el.classList.add("warn"); setTimeout(()=>el.classList.remove("warn"),ms||1500); }
+  WIRES.push({mi,born:performance.now(),life:ms||1500});
+}
+function wiresDraw(){
+  wx.clearRect(0,0,innerWidth,innerHeight);
+  const ce=document.querySelector(".core");
+  if(ce&&WIRES.length){
+    const cb=ce.getBoundingClientRect(), cx2=cb.left+cb.width/2, cy2=cb.top+cb.height/2;
+    const now=performance.now();
+    WIRES=WIRES.filter(w=>now-w.born<w.life);
+    WIRES.forEach(w=>{
+      const el=cards[w.mi]; if(!el) return;
+      const b=el.getBoundingClientRect(), sx=b.left+b.width/2, sy=b.top+b.height/2;
+      const k=(now-w.born)/w.life, mx=(sx+cx2)/2, my=Math.min(sy,cy2)-100;
+      wx.strokeStyle="rgba(232,176,75,.09)"; wx.lineWidth=1;
+      wx.beginPath(); wx.moveTo(sx,sy); wx.quadraticCurveTo(mx,my,cx2,cy2); wx.stroke();
+      const seg=.15,a=Math.max(0,k-seg),c=Math.min(1,k);
+      wx.strokeStyle=`rgba(255,225,170,${.8*(1-k)})`; wx.lineWidth=2.2;
+      wx.beginPath();
+      for(let s=a;s<=c;s+=.02){ const iu=1-s;
+        wx.lineTo(iu*iu*sx+2*iu*s*mx+s*s*cx2, iu*iu*sy+2*iu*s*my+s*s*cy2); }
+      wx.stroke();
+    });
+  }
+  if(!window.PAUSED) requestAnimationFrame(wiresDraw);
+}
+
+function showBrief(){ paintBrief(); setState(S.BRIEFING); }
+window.refreshNow=()=>refreshData().then(()=>{fillAll();paintStats(); if(state===S.DIVE&&diveId){ dive(diveId); }});
+window.filterList=(id,q)=>{ const p=document.getElementById(id); if(!p) return; const t=q.trim().toLowerCase();
+  const rows=[...p.querySelectorAll(".ln")]; let i=0;
+  while(i<rows.length){ const r=rows[i]; if(r.classList.contains("sub")){ i++; continue; } const sub=rows[i+1]&&rows[i+1].classList.contains("sub")?rows[i+1]:null;
+    const txt=(r.textContent+" "+(sub?sub.textContent:"")).toLowerCase(); const show=!t||txt.includes(t);
+    r.style.display=show?"":"none"; if(sub) sub.style.display=show?"":"none"; i+= sub?2:1; } };
+window.toggleList=which=>{ document.querySelectorAll(".list-panel").forEach(p=>{ const on=p.id==="list-"+which; p.style.display = on && p.style.display==="none" ? "block" : "none"; }); const p=document.getElementById("list-"+which); if(p&&p.style.display!=="none") p.scrollIntoView({behavior:"smooth",block:"start"}); };
+window.openInExcel=which=>{ const names={crm:"CRM SHEET",log:"ESTIMATING LOG",catalog:"PRICING CATALOG"}; log("OPENING "+(names[which]||which.toUpperCase())+" IN EXCEL","sys");
+  const req = which==="catalog" ? fetch("/api/catalog/open",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"}) : fetch("/api/open/"+which);
+  req.then(r=>r.json()).then(r=>{ if(r && r.ok===false) log("COULD NOT OPEN — "+(r.error||r.reason||"unknown"),"hot"); }).catch(e=>log("COULD NOT OPEN — "+e.message,"hot")); };
+window.dfsyncApply=ids=>{ log("ADDING TO LOG AND CRM…","sys"); fetch("/api/dfsync/apply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})}).then(r=>r.json()).then(r=>{ log((r.applied||0)+" ROW"+(r.applied===1?"":"S")+" ADDED TO LOG + CRM","ok"); refreshNow(); }).catch(e=>log("SYNC FAILED — "+e.message,"hot")); };
+window.dfsyncSkip=ids=>fetch("/api/dfsync/skip",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})}).then(()=>fetch("/api/dfsync/preview")).then(()=>refreshNow());
+function hideBrief(){ if(state===S.BRIEFING) setState(S.IDLE); }
+
+function ceoMode(){
+  const score=m=>{ let s=m.w||0;
+    if(m.id==="bids" && DATA.urgentBids>0) s+=6;
+    if(m.id==="weather" && DATA.wxThreat) s+=5;
+    if(m.id==="finance" && DATA.arOverdue) s+=5;
+    if(m.id==="production" && DATA.atRisk>0) s+=4;
+    if(m.id==="comms" && DATA.flagged>0) s+=3;
+    if(m.id==="cash" && DATA.arOver60>50000) s+=4;
+    return s; };
+  /* Panels never change sides. CEO mode simply rotates each side so its most
+     urgent module is the one facing forward. */
+  const scored=order.map((mi,idx)=>({mi,idx,s:score(MODULES[mi])}));
+  const bestL=scored.slice(0,HALF).sort((a,b)=>b.s-a.s)[0];
+  const bestR=scored.slice(HALF).sort((a,b)=>b.s-a.s)[0];
+  if(bestL) frontL=bestL.idx;
+  if(bestR) frontR=bestR.idx-HALF;
+  selMi = (bestL && bestR && bestR.s>bestL.s) ? bestR.mi : (bestL?bestL.mi:selMi);
+  layout(); rail();
+  const top=[bestL,bestR].filter(Boolean).sort((a,b)=>b.s-a.s).map(x=>MODULES[x.mi].name);
+  [bestL,bestR].filter(Boolean).forEach((x,k)=>setTimeout(()=>pullFrom(MODULES[x.mi].id,1400),k*240));
+  return top;
+}
+function resetOrder(){
+  order=MODULES.map((_,i)=>i);
+  frontL=HALF-1; frontR=0; selMi=order[HALF-1];
+  layout(); fillAll(); rail();
+}
+
+function route(text){
+  const q=String(text||"").toLowerCase().trim(); if(!q) return false;
+  setState(S.PROCESSING);
+  const nav=q.match(/\b(open|show( me)?|go to|pull up|bring up|dive into)\s+(the\s+)?([a-z]+)/);
+  if(nav){
+    const w=nav[4];
+    const hit=MODULES.find(m=>m.id.startsWith(w)||m.name.toLowerCase().startsWith(w));
+    if(hit){ pullFrom(hit.id,900);
+      setTimeout(()=>{ goToId(hit.id); setTimeout(()=>dive(hit.id),480); },300); return true; }
+  }
+  if(/^(go back|back|close|escape|dismiss)/.test(q)){ undive(); hideBrief(); setState(S.IDLE); return true; }
+  if(/brief/.test(q)){ ["bids","finance","weather","calendar"].forEach((id,i)=>setTimeout(()=>pullFrom(id,1300),i*170));
+    setTimeout(showBrief,850); return true; }
+  if(/ceo mode|what.?s important|what should i (worry|know)/.test(q)){
+    const t=ceoMode(); say("Three things. "+t.join(", ")+"."); return true; }
+  if(/^(next|right)$/.test(q)){ step(1); setState(S.IDLE); return true; }
+  if(/^(previous|prev|left)$/.test(q)){ step(-1); setState(S.IDLE); return true; }
+  if(/reset|normal view/.test(q)){ resetOrder(); setState(S.IDLE); return true; }
+  return false;
+}
+function say(text){
+  const cap=document.querySelector(".coreCap"), sub=document.querySelector(".coreLabel .s");
+  if(cap) cap.innerHTML=text;
+  if(sub){ sub.textContent="SPEAKING"; sub.classList.add("on"); }
+  setState(S.SPEAKING);
+  const ms=Math.max(1200,(String(text).match(/\S+/g)||[]).length/2.6*1000);
+  clearInterval(say._i); say._i=setInterval(()=>{ ampTarget=.35+Math.random()*.5; },90);
+  clearTimeout(say._t);
+  say._t=setTimeout(()=>{ clearInterval(say._i); ampTarget=0;
+    if(sub){ sub.textContent=""; sub.classList.remove("on"); } setState(S.IDLE); },ms);
+}
+function listening(on){
+  const sub=document.querySelector(".coreLabel .s");
+  if(sub){ sub.textContent=on?"LISTENING…":""; sub.classList.toggle("on",!!on); }
+  setState(on?S.LISTENING:S.IDLE); if(!on) ampTarget=0;
+}
+window.CHIEF_UI={route,say,listening,goToId,dive,undive,showBrief,hideBrief,
+  ceoMode,resetOrder,setState,S,setAmp:v=>{ampTarget=Math.max(0,Math.min(1,v));},
+  setData:d=>{Object.assign(DATA,d);fillAll();paintStats();}};
+
+/* ---- fixed stats band ---- */
+function paintStats(){
+  const el=document.getElementById("stats"); if(!el) return;
+  el.innerHTML=[
+    {k:"ISSUED MTD",v:money(DATA.revenue),d:"▲ "+DATA.revDelta,c:"up",g:1},
+    {k:"OPEN PIPELINE",v:money(DATA.pipeline),d:DATA.accounts+" ACCOUNTS",c:""},
+    {k:"BIDS OUT",v:String(DATA.bidCount),d:money(DATA.bidValue),c:""},
+    {k:"ACTIVE JOBS",v:String(DATA.activeJobs),d:DATA.atRisk+" AT RISK",c:"wa"},
+    {k:"VERBAL UNPAPERED",v:money(DATA.verbalValue),d:"NOT SIGNED",c:"wa"},
+    {k:"GROSS MARGIN",v:DATA.margin||"—",d:DATA.qbConnected?"YTD · QUICKBOOKS":"NO EXPORT",c:""},
+    {k:"AR OPEN",v:money(DATA.arValue||0),d:DATA.qbConnected?money(DATA.arOver60||0)+" OVER 60":"NO EXPORT",c:(DATA.arOver60||0)>0?"wa":""}
+  ].map(s=>`<div class="stat"><div class="k">${s.k}</div>
+    <div class="v ${s.g?"g":""}">${s.v}</div>
+    <div class="d ${s.c}">${s.d}</div></div>`).join("");
+}
+
+/* ================= live data ================= */
+/* Everything the interface shows comes through here. One fetch per source,
+   folded into DATA, then the panels redraw. */
+const API = (typeof location!=="undefined" && location.protocol.startsWith("http"))
+  ? "" : "http://localhost:3000";
+
+/* every fetch gets a deadline - one slow source must never hold the whole screen on sample data */
+async function j(path, opts, ms){
+  const ctl = new AbortController();
+  const t = setTimeout(()=>ctl.abort(), ms || 20000);
+  try{
+    const r = await fetch(API+path, Object.assign({signal:ctl.signal}, opts||{}));
+    if(!r.ok) throw new Error(path+" "+r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+const ago = t => {
+  const m = Math.round((Date.now()-new Date(t))/60000);
+  return m<60 ? m+"m" : m<1440 ? Math.round(m/60)+"h" : Math.round(m/1440)+"d";
+};
+const num = v => (typeof v==="number" && isFinite(v)) ? v : 0;
+
+async function refreshData(){
+  const out = {};
+  // pipeline and CRM
+  try{
+    const p = await j("/api/pipeline");
+    out.revenue   = num(p.issuedMTD);
+    out.monthlyTarget = num(p.monthlyTarget) || 1500000;
+    /* the server returns the jobs, not these totals - derive them here */
+    const J = p._jobs||[];
+    const isOut = x=>/issued|submitted|awaiting|follow/i.test(x.stage||"");
+    const isJob = x=>/won|award|contract|progress|active|schedul/i.test(x.stage||"");
+    out.bidCount  = num(p.bidsOut)  || J.filter(isOut).length;
+    out.bidValue  = num(p.outValue) || J.filter(isOut).reduce((a,x)=>a+num(x.value),0);
+    out.activeJobs= num(p.activeJobs || p.inProgress) || J.filter(isJob).length;
+    const today0 = new Date(); today0.setHours(0,0,0,0);
+    const dl = J.filter(x=>x.due && !isOut(x) && !isJob(x)).map(x=>{
+      const d=new Date(String(x.due).slice(0,10)+"T00:00:00"); const days=Math.round((d-today0)/86400000);
+      return { name:x.project, client:x.contact||x.stage||"", days, dueDate:x.due,
+        due: days<0 ? "PAST DUE "+(-days)+"D" : days===0 ? "TODAY" : days===1 ? "TOMORROW" : days+" DAYS",
+        value: x.value?money(x.value):"—", urgent:days<=1, soon:days<=6 };
+    }).sort((a,b)=>a.days-b.days);
+    out.bids = dl.slice(0,10);
+    out.pastDue = dl.filter(b=>b.days<0).length;
+    out.dueWeek = dl.filter(b=>b.days>=0&&b.days<=7).length;
+    out.urgentBids = dl.filter(b=>b.days<=1).length;
+    out.jobs = J.filter(isJob).slice(0,6)
+      .map(x=>({name:x.project, pct: Math.min(99, Math.round((x.pct||50))) }));
+    if(!out.jobs.length) out.jobs = J.filter(x=>x.value>0).slice(0,6)
+      .map(x=>({name:x.project, pct: Math.min(99, Math.round((x.pct||50))) }));
+
+    if(p.telemetry) out._telemetry = p.telemetry;
+    out._logNames = J.map(x=>String(x.project||"").toLowerCase());
+    out.logBids = J.filter(isOut).map(x=>({name:x.project, stage:x.stage, value:x.value, due:x.due, contact:x.contact}));
+    out.logWon  = J.filter(isJob).map(x=>({name:x.project, stage:x.stage, value:x.value, contact:x.contact}));
+  }catch(e){ out._pipelineErr = e.message; }
+
+  try{
+    const c = await j("/api/crm");
+    out.pipeline   = num(c.openValue);
+    out.accounts   = num(c.total);
+    out.verbalValue= num(c.verbalUnpapered);
+    out.reps       = (c.byOwner||[]).filter(o=>o.owner!=="Unassigned").length;
+    const tot = num(c.openValue)||1;
+    out.byRep = (c.byOwner||[]).map(o=>({k:o.owner, v:money(o.openValue||o.value||0),
+      pct: Math.round((o.openValue||o.value||0)/tot*100)}));
+    out.stages = []; out.largest = [];
+  }catch(e){ out._crmErr = e.message; }
+
+  // calendar
+  try{
+    const cal = await j("/api/calendar");
+    /* Graph and the old ICS reader return different shapes, so take either */
+    let ev = cal.events || cal.value || (Array.isArray(cal)?cal:[]);
+    const today = new Date().toDateString();
+    ev = ev.map(e=>{
+      const st = e.start && (e.start.dateTime||e.start) ? new Date(e.start.dateTime||e.start) : null;
+      return {
+        time: e.time || (st ? st.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : ""),
+        title: e.title || e.subject || "(no title)",
+        when: st,
+        day: e.day || (st ? (st.toDateString()===today ? "TODAY" : "LATER") : ""),
+        past: e.past !== undefined ? e.past : (st ? st < new Date() : false)
+      };
+    });
+    out.eventsAll = ev;
+    ev = ev.filter(e=>e.day==="TODAY" || !e.when);
+    out.events = ev;
+    const nx = ev.find(e=>!e.past);
+    out.nextTitle = nx?nx.title:"Nothing scheduled";
+    out.nextIn = nx?nx.time:"";
+    out.nextSoon = !!nx;
+    if(!ev.length) out.nextTitle = cal.configured===false ? "Calendar not connected" : "Nothing today";
+  }catch(e){ out.events=[]; out.nextTitle="Calendar unavailable"; }
+
+  // weather
+  try{
+    const w = await j("/api/weather");
+    out.temp = num(w.now&&w.now.temp);
+    out.cond = (w.now&&w.now.cond)||"";
+    out.wind = num(w.now&&w.now.wind);
+    out.gust = num(w.now&&w.now.gust);
+    out.verdict = (w.now&&w.now.verdict&&w.now.verdict.v)||"";
+    out.days = (w.days||[]).map(d=>({day:d.day,hi:d.hi,lo:d.lo,pop:d.pop,wind:d.wind,v:d.v}));
+    out.wxThreat = (w.days||[]).some(d=>d.v!=="GO");
+    out.sitesHit = (w.days||[]).filter(d=>d.v!=="GO").length;
+    out.wxNote = out.wxThreat ? "WEATHER AFFECTS THE SCHEDULE" : "CLEAR THIS WEEK";
+  }catch(e){}
+
+  // full month from Outlook for the calendar grid
+  try{ const mo = await j("/api/calendar/month"); if(mo && mo.events && mo.events.length) out.eventsAll = mo.events.map(e=>({
+      title:e.title, when:new Date(e.start), allDay:!!e.allDay, past:new Date(e.start)<new Date(),
+      time: e.allDay ? "" : new Date(e.start).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) })); }catch(e){}
+  // Dataforma → log/CRM sync: what the nightly dry run says is missing
+  try{ const ps = await j("/api/dfsync/pending"); out.dfsync = ps; out.dfsyncCount = (ps.rows||[]).length; }catch(e){ out.dfsync=null; out.dfsyncCount=0; }
+
+  // sales goals and pipeline breakdown (salesgoals.js over the CRM)
+  try{
+    const sg = await j("/api/sales/summary");
+    out.sales = sg;
+    const tot = sg.openValue||1;
+    out.pipeline = sg.openValue; out.verbalValue = sg.verbalValue;
+    out.stages = (sg.byStage||[]).map(x=>({k:x.stage, v:money(x.value), pct:x.pct, n:x.count}));
+    out.byRep = (sg.byRep||[]).map(x=>({k:x.rep, v:money(x.value), pct:x.pct, sold:x.soldYtd, soldQ:x.soldQuarter}));
+    out.largest = (sg.largest||[]).slice(0,6).map(x=>({n:x.property, v:money(x.value), rep:x.rep, stage:x.stage}));
+    out.hitRate = sg.hitRate!=null ? sg.hitRate+"%" : "not tracked";
+    out.soldQ = sg.sold.quarter; out.soldYtd = sg.sold.ytd; out.soldMonth = sg.sold.month; out.soldWeek = sg.sold.week;
+    // feature the current quarter's goal, or the next one that has a goal set
+    let fq = sg.quarter; if(!sg.goals.byQuarter[fq]){ for(let k=fq+1;k<=4;k++) if(sg.goals.byQuarter[k]){ fq=k; break; } }
+    out.goalQ = fq; out.goalQValue = sg.goals.byQuarter[fq]||0; out.goalIsCurrent = fq===sg.quarter;
+    out.goalSold = (sg.byQuarter.find(x=>x.q==="Q"+fq)||{}).sold||0;
+    out.goalPct = out.goalQValue ? Math.min(100, Math.round(out.goalSold/out.goalQValue*100)) : 0;
+  }catch(e){ out.sales=null; }
+
+  // paint the fast sources now; the slower ones fill in below
+  try{ Object.assign(DATA, out); if(window.fillAll){ fillAll(); paintStats(); } }catch(e){}
+
+  // Dataforma — work orders are where service and reroof requests live
+  try{
+    const df = await j("/api/dataforma/summary", null, 45000);
+    out.df = df;
+    const sched = df.schedule||[];
+    out.dfSchedule = sched;
+    out.service = df.service||[];
+    out.dfBids = df.reroofBids||[];
+    out.dfOpen = (df.totals||{}).open||0;
+    out.dfCompletedWeek = df.completedThisWeek||[];
+    out.dfByStatus = df.byStatus||{};
+    const today = new Date().toISOString().slice(0,10);
+    const late = sched.filter(x=>x.when && x.when<today && /SCHEDULED/i.test(x.status)).length;
+    out.activeJobs = sched.length + (out.logWon||[]).length;
+    out.delayed = late;
+    out.atRisk = sched.filter(x=>!x.when).length;
+    out.onSchedule = Math.max(0, out.activeJobs - late - out.atRisk);
+    out.crews = String(new Set(sched.map(x=>x.assignedTo).filter(Boolean)).size||"—");
+    const logNames = out._logNames||[];
+    const norm = t=>String(t||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>3);
+    out.dfBidsUnlogged = out.dfBids.filter(b=>{ const t=norm(b.name); return !t.length || !logNames.some(n=>t.some(w=>n.includes(w))); });
+    out.dfConnected = true;
+  }catch(e){ out.dfConnected=false; out.service=[]; out.dfBids=[]; out.dfBidsUnlogged=[]; out.dfSchedule=[]; out.dfCompletedWeek=[]; out.dfByStatus={}; }
+
+  // QuickBooks — weekly Excel exports read from OneDrive
+  try{
+    const q = await j("/api/qb/summary");
+    out.qb = q; out.qbConnected = !!(q.ar || q.ytd);
+    if(q.ar){ out.arValue = q.ar.total; out.arPastDue = q.ar.pastDue; out.arOver60 = q.ar.over60;
+      out.aging = [{k:"Current",v:q.ar.buckets.current,c:"#43d978",t:"g"},{k:"1-30",v:q.ar.buckets.d30,c:"#7fb2c9"},
+                   {k:"31-60",v:q.ar.buckets.d60,c:"#e5aa3c",t:"a"},{k:"61-90",v:q.ar.buckets.d90,c:"#ef8a3c",t:"a"},{k:"90+",v:q.ar.buckets.over,c:"#ef5555",t:"r"}]; }
+    if(q.ap){ out.apValue = q.ap.total; out.apPastDue = q.ap.pastDue; }
+    if(q.ytd){ out.gp = q.ytd.gp; out.margin = (q.ytd.gpMargin*100).toFixed(1)+"%"; out.ytdIncome = q.ytd.income; out.ytdNet = q.ytd.net; }
+    if(q.month){ out.monthIncome = q.month.income; out.monthNet = q.month.net; }
+    if(q.prevYear && q.ytd && q.prevYear.income) out.revDelta = (q.ytd.income>=q.prevYear.income?"+":"")+Math.round((q.ytd.income/q.prevYear.income-1)*100)+"% VS LAST YEAR";
+    out.qbNote = q.asOf ? "QUICKBOOKS AS OF "+new Date(q.asOf).toLocaleDateString("en-US",{month:"short",day:"numeric"}).toUpperCase() : "QUICKBOOKS EXPORT NOT FOUND";
+  }catch(e){ out.qbConnected=false; }
+
+  // catalog, approvals, price book
+  try{ const c=await j("/api/catalog?n=1");
+       out.catalog=num(c.total); out.placeholders=num(c.placeholders); }catch(e){}
+  try{ const a=await j("/api/assembly/library"); out.approvals=num(a.count); }catch(e){}
+
+  // the noticing layer
+  try{
+    const nz = await j("/api/notice");
+    out.intel = (nz.findings||[]).slice(0,6).map(f=>({
+      head: f.text.length>52 ? f.text.slice(0,52)+"…" : f.text,
+      val: f.kind ? f.kind.toUpperCase() : "",
+      tone: f.kind==="overdue"||f.kind==="stale" ? "a" : "",
+      note: "" }));
+  }catch(e){}
+
+  // the open estimate, if there is one
+  try{
+    const e = await j("/api/estimate/read");
+    if(e.ok && e.bidPrice){
+      const cost = num(e.directCost);
+      out.estimate = {
+        name: e.projectName||e.book||"Estimate",
+        bid: num(e.bidPrice), cost,
+        margin: Math.round(num(e.margin)*100),
+        perSq: e.squares ? Math.round(num(e.bidPrice)/e.squares) : 0,
+        squares: e.squares ? Number(e.squares).toFixed(1) : "—",
+        laborRate: Math.round(num(e.laborPerSQ)),
+        materials: num(e.materials), labor: num(e.laborTotal), gc: num(e.gcTotal),
+        system: e.system||"—", deck: e.deck||"—", noa: e.approval||"not on file",
+        county: e.county||"—",
+        corner: 0, perimeter: 0, field: 0,
+        alts: (e.alternates||[]).map(a=>({n:a.title, v:num(a.amount)}))
+      };
+    } else out.estimate = null;
+  }catch(e){ out.estimate = null; }
+
+  // bidwatch queue - what arrived by email overnight
+  try{
+    const nb = await j("/api/bids/new");
+    const all = Array.isArray(nb) ? nb : (nb.bids||[]);
+    out.newBids = all;
+    out.overnight = all.length;
+    out.bidsMissing = all.filter(b=>(b.missing||[]).length).length;
+  }catch(e){ out.newBids=[]; }
+  try{ const o=await j("/api/overnight"); out.overnight = num(o.count) || out.overnight || 0; }catch(e){}
+  // drafts Chief has written asking reps for missing info
+  try{ const dr=await j("/api/drafts/count"); out.drafts=num(dr.count); }catch(e){ out.drafts=0; }
+  // is Microsoft actually signed in?
+  try{ const a=await j("/auth/status"); out.msSignedIn = !!(a.signedIn||a.ok); }catch(e){ out.msSignedIn=false; }
+
+  // COMMS from the bid pipeline rather than sample mail
+  out.mail = (out.newBids||[]).slice(0,5).map(b=>({
+    from: (b.rep || b.requester_company || b.from || "Inbound"),
+    subject: b.project_name + ((b.missing||[]).length ? (" — missing "+b.missing.length) : " — complete"),
+    ago: b.received ? ago(b.received) : "",
+    pri: (b.missing||[]).length ? "warn" : "hot" }));
+  out.unread = (out.newBids||[]).length;
+  out.flagged = out.bidsMissing||0;
+
+  // social
+  try{
+    const h = await j("/api/social/history");
+    out.postCount = num(h.count);
+    const s = await j("/api/social/next-slot");
+    if(s.ok) out.nextSlot = s.label;
+  }catch(e){}
+
+  // derived
+  if(!out.qbConnected){ out.gp = 0; out.margin = "—"; out.revDelta = ""; out.aging = []; out.arValue = 0; out.qbNote = "QUICKBOOKS EXPORT NOT FOUND"; }
+  out.pipelineDelta = "";
+  out.trend = out.trend || [];
+  out.daysAR = "—"; out.arOverdue = (out.arPastDue||0) > 0;
+  if(!out.dfConnected){ out.delayed=0; out.atRisk=0; out.onSchedule=out.activeJobs||0; out.crews="—"; }
+
+  Object.assign(DATA, out);
+  return out;
+}
+
+/* the brief, spoken and shown */
+async function liveBrief(){
+  try{
+    const b = await j("/api/brief", {method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    const segs = b.segments||[];
+    DATA.briefText = segs.filter(s=>s.panel!=="greeting").map(s=>s.text).join(" ");
+    const g = segs.find(s=>s.panel==="greeting");
+    if(g) DATA.greeting = g.text;
+    const nb=(DATA.newBids||[]).length;
+    DATA.briefTiles = [
+      nb ? {icon:"comms", k:nb+" NEW BID"+(nb===1?"":"S"), v:"CAME IN OVERNIGHT",
+            n:(DATA.newBids[0].project_name||"").slice(0,26)}
+         : {icon:"bids", k:(DATA.bidCount||0)+" BIDS OUT", v:"THIS WEEK", n:money(DATA.bidValue||0)},
+      {icon:"production", k:(DATA.activeJobs||0)+" ACTIVE JOBS",
+       v:(DATA.drafts||0)+" DRAFT"+((DATA.drafts||0)===1?"":"S")+" WAITING"},
+      {icon:"weather", k:(DATA.cond||"—"), v:(DATA.sitesHit||0)+" DAYS AFFECTED"}
+    ];
+    paintBrief(); showBrief();
+    speakLive(segs.map(s=>s.text).join(" "));
+  }catch(e){ log("BRIEF FAILED","hot"); }
+}
+
+/* ElevenLabs through the server, with the core reacting to it */
+let audioEl=null;
+async function speakLive(text){
+  try{
+    if(audioEl){ try{ audioEl.pause(); }catch(e){} audioEl=null; }
+    const a = new Audio(API+"/api/speak?text="+encodeURIComponent(String(text).slice(0,2400)));
+    audioEl = a;
+    setState(S.SPEAKING);
+    const cap=document.querySelector(".coreCap"); if(cap) cap.textContent=text.slice(0,240);
+    const iv=setInterval(()=>{ ampTarget=.3+Math.random()*.55; },85);
+    a.onended = a.onerror = ()=>{ clearInterval(iv); ampTarget=0; setState(S.IDLE); };
+    await a.play();
+  }catch(e){ setState(S.IDLE); }
+}
+
+/* ================= data ================= */
+const DATA={
+ name:"Erick", catalog:11721, placeholders:324, approvals:3,
+ pipeline:3553996, pipelineDelta:"+18%", accounts:317, reps:4, verbalValue:893000, hitRate:"not tracked",
+ stages:[{k:"Nurturing",v:"$620K",pct:32},{k:"Bidding",v:"$1.42M",pct:74},
+         {k:"Proposal sent",v:"$986K",pct:52},{k:"Verbal yes",v:"$893K",pct:47}],
+ byRep:[{k:"Netalie",v:"$1.61M",pct:84},{k:"David",v:"$1.02M",pct:54},
+        {k:"Erick",v:"$672K",pct:35},{k:"Unassigned",v:"$254K",pct:13}],
+ largest:[{n:"HCA Palms West — Turner",v:"$3.2M"},{n:"Harding Avenue — Oneness",v:"$2.1M"},
+          {n:"Miramar Baptist — Direct",v:"$1.4M"},{n:"FIU Science Bldg",v:"$1.1M"},
+          {n:"Toyota Of Coconut Creek",v:"$856K"}],
+ activeJobs:12, onSchedule:8, atRisk:3, delayed:1, crews:"4 OF 5",
+ jobs:[{name:"Shul of Bal Harbour",pct:78},{name:"Hotel Colonnade",pct:62},
+       {name:"Harding Avenue",pct:41},{name:"Calvary Chapel",pct:35}],
+ bidCount:6, bidValue:8900000, dueWeek:4, pastDue:3, urgentBids:2,
+ bids:[{name:"Miramar Baptist",client:"Direct",due:"TOMORROW",value:"$1.4M",urgent:true},
+       {name:"1250 NE 12th Ave",client:"ROSSCO",due:"4 DAYS",value:"$860K",soon:true},
+       {name:"Harding Avenue",client:"Oneness",due:"6 DAYS",value:"$2.1M",soon:true},
+       {name:"HCA Palms West",client:"Turner",due:"11 DAYS",value:"$3.2M"},
+       {name:"FIU Science Bldg",client:"Direct",due:"18 DAYS",value:"$1.1M"},
+       {name:"Broward Health",client:"Direct",due:"24 DAYS",value:"$1.2M"}],
+ estimate:{name:"Shul of Bal Harbour", bid:155267, cost:108687, margin:30, perSq:1226,
+   squares:126.6, laborRate:320, materials:54919, labor:40518, gc:13250,
+   system:"Duro-Fleece Plus 50-mil adhered", deck:"Lightweight concrete",
+   noa:"25-1023.27", county:"Miami-Dade", corner:-213, perimeter:-156, field:-68,
+   alts:[{n:"Interim leak repair / dry-in",v:4000},{n:"Retrofit drain bodies",v:6572}]},
+ trend:[420,610,540,880,760,1120,1240,1350], targetLine:1500,
+ aging:[{k:"Current",v:684000,c:"#43d978",t:"g"},{k:"31-60",v:312000,c:"#7fb2c9"},
+        {k:"61-90",v:142000,c:"#e5aa3c",t:"a"},{k:"90+",v:62000,c:"#ef5555",t:"r"}],
+ revenue:1350000, revDelta:"+24%", gp:405000, margin:"30.0%",
+ arValue:1200000, daysAR:"42", arOverdue:true, qbNote:"QUICKBOOKS PENDING · FIGURES FROM THE LOG",
+ projects:[{name:"Shul of Bal Harbour",stage:"Verbal commit",pct:78,health:"g"},
+           {name:"Hotel Colonnade",stage:"In progress",pct:62,health:"g"},
+           {name:"Harding Avenue",stage:"In progress",pct:41,health:"a"},
+           {name:"Calvary Chapel",stage:"Proposal draft",pct:35,health:"a"}],
+ events:[{time:"9:30 AM",title:"Ownership meeting",now:true},{time:"11:00 AM",title:"HCA project call"},
+         {time:"1:00 PM",title:"Bid strategy — Broward Health"},{time:"3:00 PM",title:"Operations review"}],
+ nextTitle:"HCA project call", nextIn:"IN 36 MIN", nextSoon:true,
+ heard:14, logged:3, docsRead:6, lastPost:"MON 12:00",
+ milestones:[{n:"Shul — final inspection",d:"SEP 11"},{n:"Colonnade — dry-in",d:"SEP 14"},
+             {n:"Harding — crane day",d:"SEP 18",tone:"a"}],
+ openItems:[{n:"Deck verification — Harding",v:"OPEN",tone:"a"},
+            {n:"Colour approval — Colonnade",v:"OPEN",tone:"a"},
+            {n:"Change order 2 — Shul",v:"SIGNED",tone:"g"}],
+ sites:[{n:"Shul of Bal Harbour",v:"CLEAR",tone:"g"},{n:"Hotel Colonnade",v:"SHOWERS 2PM",tone:"a"},
+        {n:"Harding Avenue",v:"SHOWERS 3PM",tone:"a"},{n:"Calvary Chapel",v:"CLEAR",tone:"g"}],
+ unread:12, flagged:3,
+ mail:[{from:"Craig — ROSSCO",subject:"Re: 1250 NE 12th pricing",ago:"12m",pri:"hot"},
+       {from:"Turner Construction",subject:"RFI response needed — HCA",ago:"41m",pri:"hot"},
+       {from:"Oneness Management",subject:"Harding schedule update",ago:"1h",pri:"warn"},
+       {from:"QXO — Edgar",subject:"Contract price file",ago:"2h",pri:"warn"}],
+ post:{linkedin:"Ponding water on a low-slope roof is not cosmetic. Standing water after 48 hours means the drainage design has failed, and every day it sits the deck below is carrying weight it was never meant to hold.",
+       instagram:"Standing water 48 hours after rain? That is not a puddle, that is a problem. Tapered insulation and proper drain placement fix it permanently. #commercialroofing #pompanobeach #flatroof",
+       slot:"THU 12:00 PM", chosen:2},
+ postCount:14,
+ temp:82, cond:"OVERCAST", verdict:"GO", wind:5, gust:15, sitesHit:2, wxThreat:true,
+ wxNote:"SHOWERS THU PM · 2 SITES AFFECTED",
+ days:[{day:"WED",hi:87,lo:77,pop:41,wind:11,v:"CAUTION"},{day:"THU",hi:86,lo:74,pop:30,wind:10,v:"CAUTION"},
+       {day:"FRI",hi:90,lo:78,pop:45,wind:13,v:"CAUTION"},{day:"SAT",hi:90,lo:83,pop:67,wind:13,v:"NO GO"},
+       {day:"SUN",hi:92,lo:84,pop:79,wind:12,v:"NO GO"}],
+ intel:[{head:"Polyglass up 8% since June",val:"+8%",tone:"a",note:"Labor matrix has not moved to match"},
+        {head:"NOA 22-0411.07 expired",val:"2023",tone:"r",note:"Your only LWIC Duro-Last approval"},
+        {head:"324 catalog prices are placeholders",val:"324",tone:"a",note:"Everything outside Duro-Last"},
+        {head:"Toyota quiet 49 days",val:"$856K",tone:"a",note:"Largest untouched open number"},
+        {head:"QXO commercial increase announced",val:"6–10%",tone:"a",note:"Effective May 2026"}],
+ briefText:'You have <b>4 bids due this week</b> worth <b>$8.9M</b>, 12 active jobs with <b>3 at risk</b>, and <b>$1.35M</b> issued against a $1.5M target. Weather may affect <b>2 job sites</b> Thursday afternoon. Your next meeting is in <b>36 minutes</b>.',
+ briefTiles:[{icon:"bids",k:"4 BIDS DUE",v:"THIS WEEK",n:"$8.9M"},
+             {icon:"production",k:"12 ACTIVE JOBS",v:"3 AT RISK"},
+             {icon:"weather",k:"SHOWERS THU PM",v:"2 SITES AFFECTED"}]
+};
+
+/* ================= boot ================= */
+/* Six canvases animating behind a full-screen overlay is what exhausts the
+   compositor. Nothing behind the dive needs to keep drawing. */
+window.PAUSED=false;
+window.setPaused=setPaused;
+function setPaused(p){
+  if(window.PAUSED===p) return;
+  window.PAUSED=p;
+  if(!p){ try{ coreDraw(); }catch(e){}
+          try{ wiresDraw(); }catch(e){}
+          try{ cityDraw(); }catch(e){}
+          try{ dustDraw(); }catch(e){} }
+}
+
+addEventListener("error",e=>{
+  // Log it, keep the interface up. A single failed draw must never take the screen.
+  try{ console.error("[chief]",e.message,e.filename+":"+e.lineno); }catch(x){}
+});
+function boot(){
+  sizeCore(); sizeWires(); build(); paintStats(); rail();
+  // micro telemetry - decorative, never load-bearing
+  cards.forEach((el,i)=>{
+    const a=document.createElement("span"); a.className="micro tr";
+    a.textContent="M"+String(i+1).padStart(2,"0");
+    const b=document.createElement("span"); b.className="micro br";
+    b.textContent=(25.79+i*0.07).toFixed(2)+"N "+(80.14+i*0.05).toFixed(2)+"W";
+    el.appendChild(a); el.appendChild(b);
+  });
+  pos=5; layout(); coreDraw(); wiresDraw(); cityDraw(); dustDraw();
+  setTimeout(()=>document.getElementById("boot").classList.add("gone"),1900);
+  setTimeout(()=>document.querySelector(".top").classList.add("enter"),1400);
+  setTimeout(()=>document.getElementById("stats").classList.add("enter"),1600);
+  const byDist=order.slice().sort((a,b)=>
+    Math.abs(order.indexOf(a)-pos)-Math.abs(order.indexOf(b)-pos));
+  byDist.forEach((mi,k)=>{
+    const el=cards[mi]; el.style.opacity="0";
+    setTimeout(()=>{ layout(); fill(mi); }, 1650+k*80);
+  });
+  setTimeout(()=>document.querySelector(".rail").classList.add("enter"),2500);
+  setTimeout(()=>{ paintBrief(); drawWires(); },1800);
+
+  /* live data - if the server is not there, the sample stays and it says so */
+  log("C.H.I.E.F. ONLINE","ok");
+  refreshData().then(d=>{
+    if(d._pipelineErr || d._crmErr){
+      log("SERVER NOT REACHABLE — SHOWING SAMPLE DATA","hot");
+    } else {
+      log("PIPELINE SYNCED — "+(DATA.accounts||0)+" ACCOUNTS","ok");
+      log("CATALOG "+(DATA.catalog||0).toLocaleString()+" ITEMS","sys");
+      if(DATA.overnight) log(DATA.overnight+" NEW OVERNIGHT","biz");
+    }
+    fillAll(); paintStats(); paintBrief();
+    try{ coreBurst(8); }catch(e){}
+  }).catch(()=>log("SERVER NOT REACHABLE — SHOWING SAMPLE DATA","hot"));
+
+  setInterval(()=>{ if(state===S.IDLE) refreshData().then(()=>{ fillAll(); paintStats(); }); }, 90000);
+  setInterval(()=>{ if(state===S.IDLE) watchBusiness(); }, 60000);
+  setTimeout(watchBusiness, 6000);
+}
+
+/* tiny wireframe building for COMMAND, and thumbnails for PROJECTS */
+function drawWires(){
+  document.querySelectorAll("canvas.wire").forEach(cv=>{
+    const g=cv.getContext("2d"), W=cv.width, H=cv.height;
+    g.clearRect(0,0,W,H);
+    g.strokeStyle="rgba(220,174,79,.34)"; g.lineWidth=1;
+    const bx=[[24,60,86],[70,42,110],[122,74,70],[168,40,96]];
+    bx.forEach(([x,w,h])=>{
+      const y=H-18-h, dx=w*.28, dy=h*.12;
+      g.strokeRect(x,y,w,h);
+      g.beginPath();
+      g.moveTo(x,y); g.lineTo(x+dx,y-dy); g.lineTo(x+w+dx,y-dy); g.lineTo(x+w,y);
+      g.moveTo(x+w,y+h); g.lineTo(x+w+dx,y+h-dy); g.lineTo(x+w+dx,y-dy);
+      g.stroke();
+      g.strokeStyle="rgba(220,174,79,.14)";
+      for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(x,y+h*i/4); g.lineTo(x+w,y+h*i/4); g.stroke(); }
+      g.strokeStyle="rgba(220,174,79,.34)";
+    });
+    g.strokeStyle="rgba(220,174,79,.18)";
+    g.beginPath(); g.moveTo(0,H-18); g.lineTo(W,H-18); g.stroke();
+  });
+  document.querySelectorAll(".thumb").forEach((t,i)=>{
+    if(t.querySelector("canvas")) return;
+    const cv=document.createElement("canvas"); cv.width=60; cv.height=68;
+    t.appendChild(cv);
+    const g=cv.getContext("2d");
+    g.fillStyle="#0c1620"; g.fillRect(0,0,60,68);
+    const rows=6+(i%3), cols=4;
+    const top=14+(i%3)*4;
+    g.fillStyle="#16242f"; g.fillRect(8,top,44,68-top);
+    g.strokeStyle="rgba(194,224,237,.30)"; g.lineWidth=1; g.strokeRect(8.5,top+.5,43,67-top);
+    g.strokeStyle="rgba(241,199,107,.5)";
+    g.beginPath(); g.moveTo(8,top); g.lineTo(52,top); g.stroke();
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      if(Math.random()<.55) continue;
+      g.fillStyle="rgba(255,222,160,.5)";
+      g.fillRect(12+c*10, top+6+r*((62-top)/rows), 6, 4);
+    }
+  });
+}
+function paintBrief(){
+  const b=document.getElementById("brief");
+  b.querySelector("h2").textContent="Good morning, "+(DATA.name||"Erick")+".";
+  b.querySelector("p").innerHTML=DATA.briefText||"";
+  b.querySelector(".tiles").innerHTML=(DATA.briefTiles||[]).map(t=>`
+    <div class="tile"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">${ICON[t.icon]||ICON.command}</svg>
+      <div><div class="k">${t.k}</div><div class="v">${t.v}</div>${t.n?`<div class="n">${t.n}</div>`:""}</div></div>`).join("");
+  b.querySelector("#briefWhen").textContent=new Date().toLocaleString("en-US",
+    {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).toUpperCase();
+}
+
+/* the orb: single click gives the briefing, double click resets the view */
+(function(){
+  const core=document.querySelector(".core");
+  if(!core) return;
+  let t=null;
+  core.addEventListener("click",()=>{
+    clearTimeout(t);
+    t=setTimeout(()=>{
+      if(state===S.DIVE){ undive(); return; }
+      state===S.BRIEFING ? hideBrief() : showBrief();
+    },220);
+  });
+  core.addEventListener("dblclick",()=>{
+    clearTimeout(t);
+    undive(); hideBrief(); resetOrder();
+  });
+})();
+
+/* clicking anywhere outside the open panel returns to the HUD */
+addEventListener("pointerdown",e=>{
+  if(state!==S.DIVE) return;
+  const d=document.getElementById("dive");
+  if(d && !d.contains(e.target)) undive();
+});
+addEventListener("keydown",e=>{
+  if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if(e.key==="ArrowRight"){e.preventDefault();step(1);}
+  else if(e.key==="ArrowLeft"){e.preventDefault();step(-1);}
+  else if(e.key==="Enter"){e.preventDefault(); if(state!==S.DIVE) dive(MODULES[order[sel]].id);}
+  else if(e.key==="Escape"){undive();hideBrief();}
+  else if(e.key==="b"||e.key==="B"){state===S.BRIEFING?hideBrief():showBrief();}
+  else if(e.key==="c"||e.key==="C"){ceoMode();}
+  else if(e.key==="r"||e.key==="R"){resetOrder();}
+});
+
+let idleT;
+function poke(){ clearTimeout(idleT);
+  if(state===S.AMBIENT) setState(S.IDLE);
+  idleT=setTimeout(()=>{ if(state===S.IDLE) setState(S.AMBIENT); },180000); }
+["mousemove","keydown","click","pointerdown"].forEach(e=>addEventListener(e,poke,{passive:true}));
+poke();
+
+setInterval(()=>{
+  const d=new Date();
+  const c=document.getElementById("clk");
+  if(c) c.textContent=d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  const w=document.getElementById("wdate");
+  if(w) w.textContent=d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+},1000);
+
+/* ================= night city ================= */
+/* Dense Miami skyline over water, lit windows, gold street traces. */
+const cty=document.getElementById("city"), cg=cty.getContext("2d");
+let CW=0,CH=0,SKY=[],ROADS=[],CITYNODES=[];
+function sizeCity(){
+  const d=Math.min(2,devicePixelRatio||1), b=cty.getBoundingClientRect();
+  if(!b.width) return;
+  cty.width=b.width*d; cty.height=b.height*d; cg.setTransform(d,0,0,d,0,0);
+  CW=b.width; CH=b.height;
+  SKY=[]; ROADS=[]; CITYNODES=[];
+  // three depth bands, far ones dimmer and shorter
+  [[0.30,0.24,0.34],[0.55,0.40,0.62],[1.00,0.62,1.00]].forEach(([depth,hMul,op],band)=>{
+    let x=-40;
+    while(x<CW+40){
+      const w=(9+Math.random()*30)*(0.6+depth*0.7);
+      // Two downtown clusters with a lower stretch between, so the skyline
+      // runs edge to edge rather than bunching on one side.
+      const k=x/CW;
+      const cluster=Math.max(
+        Math.exp(-Math.pow((k-0.17)/0.16,2)),
+        Math.exp(-Math.pow((k-0.83)/0.16,2)),
+        0.42*Math.exp(-Math.pow((k-0.5)/0.22,2))
+      );
+      const h=(16+Math.random()*Math.random()*150)*hMul*(0.4+cluster*1.15);
+      const rows=Math.max(2,Math.round(h/9)), cols=Math.max(1,Math.round(w/6));
+      const win=[];
+      for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+        if(Math.random()<0.42) win.push({r,c,ph:Math.random()*6.28});
+      SKY.push({x,w,h,band,op,rows,cols,win,
+        crown:Math.random()<0.3, ant:Math.random()<0.18});
+      x+=w+2+Math.random()*9;
+    }
+  });
+  // gold street traces running toward the horizon
+  for(let i=0;i<15;i++){
+    const bx=CW*(0.02+i*0.068+Math.random()*0.02);
+    ROADS.push({bx, tx:CW*0.5+(bx-CW*0.5)*0.26, w:0.5+Math.random()*1.1});
+  }
+  // cross streets
+  for(let i=0;i<4;i++) ROADS.push({cross:true, y:CH*(0.52+i*0.11), w:0.5});
+  for(let i=0;i<11;i++) CITYNODES.push({x:CW*(0.04+i*0.09), y:CH*(0.48+Math.random()*0.34), ph:Math.random()*6.28});
+}
+addEventListener("resize",sizeCity);
+
+function cityDraw(){
+  if(!CW){ sizeCity(); requestAnimationFrame(cityDraw); return; }
+  const now=performance.now()/1000;
+  cg.clearRect(0,0,CW,CH);
+
+  // water, and the horizon glow behind the towers
+  const wg=cg.createLinearGradient(0,CH*0.28,0,CH);
+  wg.addColorStop(0,"rgba(12,22,30,.55)");
+  wg.addColorStop(1,"rgba(3,6,9,.9)");
+  cg.fillStyle=wg; cg.fillRect(0,CH*0.28,CW,CH*0.72);
+  const hg=cg.createLinearGradient(0,CH*0.18,0,CH*0.5);
+  hg.addColorStop(0,"rgba(220,174,79,0)");
+  hg.addColorStop(1,"rgba(220,174,79,.055)");
+  cg.fillStyle=hg; cg.fillRect(0,CH*0.18,CW,CH*0.34);
+
+  // roads
+  ROADS.forEach(r=>{
+    if(r.cross){
+      const g=cg.createLinearGradient(0,r.y,CW,r.y);
+      g.addColorStop(0,"rgba(220,174,79,0)");
+      g.addColorStop(.5,"rgba(241,199,107,.14)");
+      g.addColorStop(1,"rgba(220,174,79,0)");
+      cg.strokeStyle=g; cg.lineWidth=r.w;
+      cg.beginPath(); cg.moveTo(0,r.y); cg.lineTo(CW,r.y); cg.stroke();
+      return;
+    }
+    const g=cg.createLinearGradient(r.bx,CH,r.tx,CH*0.42);
+    g.addColorStop(0,"rgba(241,199,107,.24)");
+    g.addColorStop(1,"rgba(220,174,79,0)");
+    cg.strokeStyle=g; cg.lineWidth=r.w;
+    cg.beginPath(); cg.moveTo(r.bx,CH); cg.lineTo(r.tx,CH*0.42); cg.stroke();
+  });
+
+  // towers, far band first
+  SKY.forEach(b=>{
+    const base=CH*(0.62+b.band*0.10);
+    const top=base-b.h;
+    const g=cg.createLinearGradient(0,top,0,base);
+    g.addColorStop(0,`rgba(26,42,54,${0.55*b.op})`);
+    g.addColorStop(1,`rgba(6,12,18,${0.9*b.op})`);
+    cg.fillStyle=g; cg.fillRect(b.x,top,b.w,b.h);
+    // lit edges
+    cg.strokeStyle=`rgba(181,214,230,${0.13*b.op})`; cg.lineWidth=0.7;
+    cg.strokeRect(b.x+0.35,top+0.35,b.w-0.7,b.h-0.7);
+    // roof line picked out in gold - these are roofs, after all
+    cg.strokeStyle=`rgba(241,199,107,${0.30*b.op})`; cg.lineWidth=0.9;
+    cg.beginPath(); cg.moveTo(b.x,top); cg.lineTo(b.x+b.w,top); cg.stroke();
+    if(b.ant){
+      cg.strokeStyle=`rgba(241,199,107,${0.22*b.op})`;
+      cg.beginPath(); cg.moveTo(b.x+b.w/2,top); cg.lineTo(b.x+b.w/2,top-6-Math.random()*4); cg.stroke();
+    }
+    // windows
+    const cw=b.w/b.cols, ch2=b.h/b.rows;
+    b.win.forEach(w=>{
+      const f=0.35+0.65*Math.abs(Math.sin(now*0.22+w.ph));
+      cg.fillStyle=`rgba(255,222,160,${0.13*f*b.op})`;
+      cg.fillRect(b.x+w.c*cw+cw*0.22, top+w.r*ch2+ch2*0.22, cw*0.52, ch2*0.42);
+    });
+    if(b.crown){
+      const f=0.4+0.6*Math.abs(Math.sin(now*0.5+b.x));
+      cg.fillStyle=`rgba(255,214,122,${0.4*f*b.op})`;
+      cg.fillRect(b.x+b.w*0.35,top-1.6,b.w*0.3,1.6);
+    }
+  });
+
+  // data nodes on the map
+  CITYNODES.forEach((n,i)=>{
+    const p=0.4+0.6*Math.abs(Math.sin(now*0.6+n.ph));
+    cg.fillStyle=`rgba(255,222,160,${0.30*p})`;
+    cg.beginPath(); cg.arc(n.x,n.y,1.8,0,6.28); cg.fill();
+    cg.strokeStyle=`rgba(220,174,79,${0.14*p})`; cg.lineWidth=0.7;
+    cg.beginPath(); cg.arc(n.x,n.y,6+p*7,0,6.28); cg.stroke();
+  });
+
+  // coastline
+  cg.strokeStyle="rgba(181,214,230,.14)"; cg.lineWidth=1;
+  cg.beginPath();
+  for(let x=0;x<=CW;x+=6){
+    const y=CH*0.40+Math.sin(x*0.005+1.1)*9+Math.sin(x*0.014)*4;
+    x===0?cg.moveTo(x,y):cg.lineTo(x,y);
+  }
+  cg.stroke();
+
+  // darken toward the very bottom so the briefing reads over it
+  const fg=cg.createLinearGradient(0,CH*0.55,0,CH);
+  fg.addColorStop(0,"rgba(3,6,9,0)"); fg.addColorStop(1,"rgba(3,6,9,.85)");
+  cg.fillStyle=fg; cg.fillRect(0,CH*0.55,CW,CH*0.45);
+
+  if(!window.PAUSED) requestAnimationFrame(cityDraw);
+}
+
+/* drifting dust */
+const dc=document.getElementById("dust"), dg=dc.getContext("2d");
+let DW=0,DH=0,DUST=[];
+function sizeDust(){
+  const d=Math.min(2,devicePixelRatio||1);
+  dc.width=innerWidth*d; dc.height=innerHeight*d;
+  dg.setTransform(d,0,0,d,0,0); DW=innerWidth; DH=innerHeight;
+  if(!DUST.length) DUST=Array.from({length:46},()=>({x:Math.random()*DW,y:Math.random()*DH,
+    z:Math.random(),s:.05+Math.random()*.16}));
+}
+addEventListener("resize",sizeDust);
+function dustDraw(){
+  if(!DW){ sizeDust(); requestAnimationFrame(dustDraw); return; }
+  dg.clearRect(0,0,DW,DH);
+  DUST.forEach(p=>{ p.x+=p.s*(.3+p.z); if(p.x>DW+5) p.x=-5;
+    dg.fillStyle=`rgba(216,236,247,${.025+p.z*.05})`;
+    dg.beginPath(); dg.arc(p.x,p.y,.5+p.z*1.1,0,6.28); dg.fill(); });
+  if(!window.PAUSED) requestAnimationFrame(dustDraw);
+}
+
+boot();
+</script></body></html>
